@@ -316,3 +316,21 @@ test('Pre-winter covers Geyser service and never nudges AC service out of season
   assert.ok(elig.some((e) => e.category === 'Geyser service' && e.trigger === 'season'));
   assert.ok(!elig.some((e) => e.category === 'AC service'), 'AC service must not fire in Pre-winter');
 });
+
+test('Monsoon / Pre-monsoon covers Water purifier service and blocks AC and Geyser', () => {
+  const s = createInitialState();
+  s.days = 240;
+  s.season = 'monsoon';
+  s.profile.items = { ac: true, geyser: true, ro: true };
+  s.profile.ownedDay = { ac: 0, geyser: 0, ro: 100 };
+  s.passports = [
+    { id: 'p-ac', item: 'ac', name: 'AC service', jobDay: 0, done: [], watch: [], no: [], src: 'sample' },
+    { id: 'p-ro', item: 'ro', name: 'Water purifier service', jobDay: 100, done: [], watch: [], no: [], src: 'sample' }
+  ];
+  const hist = buildServiceHistory(s);
+  const elig = getEligibleCandidates(s, hist);
+  assert.equal(elig[0]?.category, 'Water purifier service');
+  assert.equal(elig[0]?.trigger, 'season');
+  assert.ok(!elig.some((e) => e.category === 'AC service'));
+  assert.ok(!elig.some((e) => e.category === 'Geyser service'));
+});

@@ -68,7 +68,7 @@ export function createSampleState() {
       id: 'sample-ro-1',
       item: 'ro',
       name: 'Water purifier service',
-      jobDay: 150,
+      jobDay: 100,
       done: ['Pre-filter cleaned', 'Sediment filter checked', 'Storage tank sanitised', 'TDS level tested'],
       watch: ['Water taste and flow stay steady', 'No slow drip from the tap or tubing'],
       no: ['RO membrane replacement', 'Pump replacement'],

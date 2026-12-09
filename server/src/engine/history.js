@@ -134,7 +134,10 @@ export function buildServiceHistory(state) {
       let trigger = 'interval';
       if (dueIn <= 0) {
         trigger = 'overdue';
-      } else if (rule.season_hint !== 'any' && rule.season_hint === season && dueIn <= 60) {
+      } else if (
+        (rule.season_hint !== 'any' && rule.season_hint === season && dueIn <= 60) ||
+        (cat === 'Water purifier service' && season === 'monsoon' && dueIn <= 90)
+      ) {
         trigger = 'season';
       }
       entries.push({
