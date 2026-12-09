@@ -9,6 +9,7 @@ import {
   monthFromOffset,
   computeDueMonth,
   formatDueWindow,
+  computeSeasonAwareDue,
   displayName
 } from './referenceData.js';
 
@@ -460,12 +461,17 @@ export function getActiveOneTapQuestion(state, hasLiveNudge) {
   return null;
 }
 
-// Compute estimated next-due month text for a Passport (deterministic, never by AI)
-export function computeNextDueText(state, categoryName, jobDay) {
+// Compute estimated next-due month text for a Passport (deterministic, season-aware, fed by clock + season)
+export function computeNextDueText(state, categoryName, jobDay, usage = 'light') {
   const rule = CADENCE_BY_NAME[categoryName];
   if (!rule || !rule.typical_days) return 'In about 6 months';
   const typical = getTypicalDays(state, categoryName);
-  const offsetFromNow = jobDay + typical - Number(state.days || 0);
-  const dueMonth = computeDueMonth(state.season, state.days, Math.max(30, offsetFromNow));
-  return formatDueWindow({ category: categoryName, month: dueMonth });
+  const serviceMonth = computeDueMonth(state.season, jobDay, 0);
+  const intervalMonths = Math.max(1, Math.round(typical / 30));
+  return computeSeasonAwareDue({
+    category: categoryName,
+    serviceMonth,
+    intervalMonths: categoryName === 'AC service' ? undefined : intervalMonths,
+    usage
+  }).label;
 }

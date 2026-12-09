@@ -27,8 +27,10 @@ import {
   PASSPORT_SERVICES,
   DISPLAY_NAMES,
   SERVICE_COPY,
+  MONTH_NAMES,
   displayName,
-  formatDueWindow
+  formatDueWindow,
+  computeSeasonAwareDue
 } from '../src/engine/referenceData.js';
 import { isValidSessionId } from '../src/db/index.js';
 
@@ -248,26 +250,42 @@ test('Fix 2a: All 12 services render natural titles, past-tense bodies, and reas
   assert.equal(hasAwkwardServiceCasing('Time for a bathroom cleaning?'), false);
 });
 
-test('Fix 2b: Due-date window never contradicts India seasons across all 12 months', () => {
+test('Fix 2b & Fix 3: Season-aware due-date labels across all 12 months (AC light/heavy, Geyser, RO)', () => {
+  const rows = [];
   for (let m = 1; m <= 12; m++) {
-    const ac = formatDueWindow({ category: 'AC service', month: m });
-    if (m >= 1 && m <= 3) {
-      assert.ok(ac.endsWith(', before summer'), `AC month ${m} should say before summer, got: ${ac}`);
-    } else {
-      assert.ok(!ac.includes('summer'), `AC month ${m} must NOT say before summer, got: ${ac}`);
+    const acLight = computeSeasonAwareDue({ category: 'AC service', serviceMonth: m, usage: 'light' });
+    const acHeavy = computeSeasonAwareDue({ category: 'AC service', serviceMonth: m, usage: 'heavy' });
+    rows.push(`${MONTH_NAMES[m - 1].padEnd(10)} | light: ${acLight.label.padEnd(30)} | heavy: ${acHeavy.label}`);
+
+    // Never say "before summer" outside February (2) or March (3)
+    for (const r of [acLight, acHeavy]) {
+      if (r.month === 2 || r.month === 3) {
+        assert.ok(r.label.endsWith(', before summer'), `AC due month ${r.month} should say before summer: ${r.label}`);
+      } else {
+        assert.ok(!r.label.includes('before summer'), `AC due month ${r.month} must NOT say before summer: ${r.label}`);
+      }
+      assert.equal(hasDayCount(r.label), false);
     }
 
-    const geyser = formatDueWindow({ category: 'Geyser service', month: m });
-    if (m === 10 || m === 11) {
-      assert.ok(geyser.endsWith(', before winter'), `Geyser month ${m} should say before winter, got: ${geyser}`);
-    } else {
-      assert.ok(!geyser.includes('winter'), `Geyser month ${m} must NOT say before winter, got: ${geyser}`);
+    // Service in March must NOT return "Around September" or "Around December" — must snap to February before summer
+    if (m === 3) {
+      assert.equal(acLight.label, 'Around February, before summer');
+      assert.equal(acHeavy.label, 'Around February, before summer');
     }
 
-    const ro = formatDueWindow({ category: 'Water purifier service', month: m });
-    assert.ok(!ro.includes('summer') && !ro.includes('winter') && !ro.includes('monsoon'), `RO month ${m} should have no season qualifier, got: ${ro}`);
-    assert.equal(hasDayCount(ac) || hasDayCount(geyser) || hasDayCount(ro), false);
+    // Geyser: "before winter" ONLY for Oct (10) or Nov (11)
+    const geyser = computeSeasonAwareDue({ category: 'Geyser service', serviceMonth: m });
+    if (geyser.month === 10 || geyser.month === 11) {
+      assert.ok(geyser.label.endsWith(', before winter'), `Geyser month ${geyser.month}: ${geyser.label}`);
+    } else {
+      assert.ok(!geyser.label.includes('winter'), `Geyser month ${geyser.month}: ${geyser.label}`);
+    }
+
+    // RO water purifier: plain month only
+    const ro = computeSeasonAwareDue({ category: 'Water purifier service', serviceMonth: m, intervalMonths: 6 });
+    assert.ok(!ro.label.includes('summer') && !ro.label.includes('winter') && !ro.label.includes('monsoon'));
   }
+  console.log('AC next-due table (months 1..12):\n' + rows.map((r) => '  ' + r).join('\n'));
 });
 
 test('Fix 2c: No customer-facing template or phone screen text matches /\\bdays?\\b/i', () => {

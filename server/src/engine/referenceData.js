@@ -454,25 +454,79 @@ export function monthFromOffset(seasonKey, currentDays, offsetDays) {
 }
 
 // Single canonical due-window formatter (month 1..12).
-// India seasons: summer Mar-Jun (3-6), monsoon Jun-Sep (6-9), post-monsoon Oct-Nov (10-11), winter Dec-Feb (12,1,2).
-// Season qualifier is attached ONLY when the month genuinely matches that season window.
+// AC: ", before summer" ONLY for February (2) or March (3).
+// Geyser: ", before winter" ONLY for October (10) or November (11).
+// Non-seasonal services: plain "Around <Month>".
 export function formatDueWindow({ category, month }) {
   const m = ((Number(month) - 1) % 12 + 12) % 12 + 1; // 1..12
   const monthName = MONTH_NAMES[m - 1];
 
   if (category === 'AC service') {
-    // "before summer" ONLY for Jan, Feb, Mar (1..3)
-    return m >= 1 && m <= 3 ? `Around ${monthName}, before summer` : `Around ${monthName}`;
+    return m === 2 || m === 3 ? `Around ${monthName}, before summer` : `Around ${monthName}`;
   }
   if (category === 'Geyser service') {
-    // "before winter" ONLY for Oct, Nov (10..11)
     return m === 10 || m === 11 ? `Around ${monthName}, before winter` : `Around ${monthName}`;
   }
-  if (category === 'Pest control') {
-    // "around monsoon" ONLY for Jun..Sep (6..9)
-    return m >= 6 && m <= 9 ? `Around ${monthName}, around monsoon` : `Around ${monthName}`;
-  }
   return `Around ${monthName}`;
+}
+
+// Season-aware next-due calculation (used by Passport, My home, hold messages, and SMS preview).
+// serviceMonth: 1..12, intervalMonths: positive integer (or derived from usage for AC/Geyser)
+export function computeSeasonAwareDue({ category, serviceMonth, intervalMonths, usage = 'light' }) {
+  const sm = ((Number(serviceMonth) - 1) % 12 + 12) % 12 + 1; // 1..12
+  const defaultInterval =
+    category === 'AC service'
+      ? usage === 'heavy'
+        ? 4
+        : 9
+      : category === 'Geyser service'
+        ? 12
+        : Math.max(1, Math.round(Number(intervalMonths || 6)));
+  const iv = intervalMonths != null ? Number(intervalMonths) : defaultInterval;
+  const plainAbs = sm + iv;
+  const plainM = ((plainAbs - 1) % 12) + 1;
+
+  if (category === 'AC service') {
+    // Already in Feb-Mar and at least 4 months after service
+    if ((plainM === 2 || plainM === 3) && plainAbs - sm >= 4) {
+      return { month: plainM, label: formatDueWindow({ category, month: plainM }) };
+    }
+    // Find the next pre-summer February (m=2) at or after plainAbs
+    const toFebFromPlain = (2 - plainM + 12) % 12;
+    const febAbs = plainAbs + toFebFromPlain;
+    const spanMonths = febAbs - sm;
+
+    // Never show a window earlier than 4 months after the service.
+    // Snap to next Feb before summer if within reasonable cycle (<= 14 months for light, <= 12 for heavy);
+    // otherwise keep plain month (never with "before summer").
+    const maxSpan = usage === 'heavy' ? 11 : 14;
+    if (spanMonths >= 4 && spanMonths <= maxSpan) {
+      return { month: 2, label: formatDueWindow({ category, month: 2 }) };
+    }
+    // Check if March (m=3) of upcoming cycle is >= 4 months away for late-year services (e.g. Nov)
+    const toMarFromService = ((3 - sm + 12) % 12) || 12;
+    if (usage === 'heavy' && toMarFromService >= 4 && toMarFromService <= 6) {
+      return { month: 3, label: formatDueWindow({ category, month: 3 }) };
+    }
+    return { month: plainM, label: formatDueWindow({ category, month: plainM }) };
+  }
+
+  if (category === 'Geyser service') {
+    // Pre-winter window: October (10) to November (11), never earlier than 4 months after service
+    if ((plainM === 10 || plainM === 11) && plainAbs - sm >= 4) {
+      return { month: plainM, label: formatDueWindow({ category, month: plainM }) };
+    }
+    const toOctFromPlain = (10 - plainM + 12) % 12;
+    const octAbs = plainAbs + toOctFromPlain;
+    const spanMonths = octAbs - sm;
+    if (spanMonths >= 4 && spanMonths <= 15) {
+      return { month: 10, label: formatDueWindow({ category, month: 10 }) };
+    }
+    return { month: plainM, label: formatDueWindow({ category, month: plainM }) };
+  }
+
+  // Non-seasonal services keep their plain month label
+  return { month: plainM, label: formatDueWindow({ category, month: plainM }) };
 }
 
 // Convert an approximate elapsed interval into natural months/weeks phrasing (NEVER day counts)
