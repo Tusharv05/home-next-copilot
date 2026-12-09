@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createInitialState } from '../src/engine/state.js';
+import {
+  createInitialState,
+  createBathroomScenarioState,
+  createFollowOnScenarioState,
+  createReminderScenarioState
+} from '../src/engine/state.js';
 import {
   buildServiceHistory,
   getEligibleCandidates,
@@ -279,4 +284,22 @@ test('Fix 3: Session ID validation accepts valid UUIDs and rejects non-UUIDs', (
   assert.equal(isValidSessionId('default_aarav'), false);
   assert.equal(isValidSessionId(''), false);
   assert.equal(isValidSessionId('../etc/passwd'), false);
+});
+
+test('Fix 4d: New scenarios (Bathroom, Deep-clean follow-on, 6-8 week Reminder) pass all guardrails', () => {
+  const cases = [
+    { name: 'Bathroom', state: createBathroomScenarioState(), expectedCat: 'Bathroom cleaning', expectedTrigger: 'overdue' },
+    { name: 'Follow-on', state: createFollowOnScenarioState(), expectedCat: 'Pest control', expectedTrigger: 'follow_on' },
+    { name: 'Reminder', state: createReminderScenarioState(), expectedCat: 'AC service', expectedTrigger: 'reminder' }
+  ];
+  for (const c of cases) {
+    const hist = buildServiceHistory(c.state);
+    const elig = getEligibleCandidates(c.state, hist);
+    assert.ok(elig.length > 0, `${c.name} should have an eligible candidate`);
+    assert.equal(elig[0].category, c.expectedCat, `${c.name} top category`);
+    assert.equal(elig[0].trigger, c.expectedTrigger, `${c.name} trigger`);
+    const draft = buildTemplateNudge(elig[0], c.state);
+    const res = runAgentGuardrails({ draft, state: c.state, history: hist, eligible: elig });
+    assert.equal(res.outcome, 'nudge', `${c.name} must pass all 12 guardrails`);
+  }
 });

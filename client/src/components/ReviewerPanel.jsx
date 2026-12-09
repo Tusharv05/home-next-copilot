@@ -117,100 +117,48 @@ export function ReviewerPanel({ data, busy, onReviewerAction, onRunAgent, onPrev
             </ol>
           </section>
 
-          {/* Card 2: Change the scenario (like SIP Story's "Change the example") */}
+          {/* Card 2: Change the scenario + Live Agent Summary (FIX 4a, 4c, 4d) */}
           <section className="bg-surface border border-outline rounded-md p-lg flex flex-col gap-md">
-            <div className="flex items-center justify-between gap-sm">
+            <div className="flex flex-wrap items-center justify-between gap-sm">
               <h2 className="font-title text-title-sm font-bold text-on-surface">
                 Change the scenario
               </h2>
               <span className="font-caption text-caption text-on-surface-variant tabular-nums">
-                Simulated clock: Day {state.days} · {reference.seasons?.[state.season]?.label}
+                Reviewer view: raw clock · Day {state.days} · {reference.seasons?.[state.season]?.label}
               </span>
             </div>
 
             <div className="flex flex-wrap gap-sm">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => handleScenario('fresh', { action: 'reset' })}
-                className={`min-h-[38px] px-md rounded-full font-caption text-caption-medium border transition-colors ${
-                  activeScenario === 'fresh'
-                    ? 'bg-primary text-on-primary border-primary'
-                    : 'bg-surface text-on-surface border-outline hover:border-primary'
-                }`}
-              >
-                Fresh customer
-              </button>
-
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => handleScenario('sample', { action: 'sample' })}
-                className={`min-h-[38px] px-md rounded-full font-caption text-caption-medium border transition-colors ${
-                  activeScenario === 'sample'
-                    ? 'bg-primary text-on-primary border-primary'
-                    : 'bg-surface text-on-surface border-outline hover:border-primary'
-                }`}
-              >
-                Pre-summer · AC due
-              </button>
-
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => handleScenario('ro', { action: 'sample_ro' })}
-                className={`min-h-[38px] px-md rounded-full font-caption text-caption-medium border transition-colors ${
-                  activeScenario === 'ro'
-                    ? 'bg-primary text-on-primary border-primary'
-                    : 'bg-surface text-on-surface border-outline hover:border-primary'
-                }`}
-              >
-                RO Water Purifier · Overdue
-              </button>
-
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => handleScenario('salon', { action: 'sample_salon' })}
-                className={`min-h-[38px] px-md rounded-full font-caption text-caption-medium border transition-colors ${
-                  activeScenario === 'salon'
-                    ? 'bg-primary text-on-primary border-primary'
-                    : 'bg-surface text-on-surface border-outline hover:border-primary'
-                }`}
-              >
-                Salon · Repeat due
-              </button>
-
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => handleScenario('ff45', { action: 'advance', deltaDays: 45 })}
-                className={`min-h-[38px] px-md rounded-full font-caption text-caption-medium border transition-colors ${
-                  activeScenario === 'ff45'
-                    ? 'bg-primary text-on-primary border-primary'
-                    : 'bg-surface text-on-surface border-outline hover:border-primary'
-                }`}
-              >
-                Fast-forward +1.5 mo
-              </button>
-
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => handleScenario('ff75', { action: 'advance', deltaDays: 75 })}
-                className={`min-h-[38px] px-md rounded-full font-caption text-caption-medium border transition-colors ${
-                  activeScenario === 'ff75'
-                    ? 'bg-primary text-on-primary border-primary'
-                    : 'bg-surface text-on-surface border-outline hover:border-primary'
-                }`}
-              >
-                Fast-forward +2.5 mo
-              </button>
+              {[
+                { key: 'fresh', label: 'Fresh customer', payload: { action: 'reset' } },
+                { key: 'sample', label: 'Pre-summer · AC due', payload: { action: 'sample' } },
+                { key: 'ro', label: 'RO Water Purifier · Overdue', payload: { action: 'sample_ro' } },
+                { key: 'salon', label: 'Salon · Repeat due', payload: { action: 'sample_salon' } },
+                { key: 'bath', label: 'Bathroom cleaning · reminder due', payload: { action: 'sample_bathroom' } },
+                { key: 'follow', label: 'Deep clean done · pest control follow-on', payload: { action: 'sample_follow_on' } },
+                { key: 'reminder', label: 'Reminder at 6 to 8 weeks', payload: { action: 'sample_reminder' } },
+                { key: 'ff45', label: 'Fast-forward +1.5 mo', payload: { action: 'advance', deltaDays: 45 } },
+                { key: 'ff75', label: 'Fast-forward +2.5 mo', payload: { action: 'advance', deltaDays: 75 } }
+              ].map((sc) => (
+                <button
+                  key={sc.key}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => handleScenario(sc.key, sc.payload)}
+                  className={`min-h-[36px] px-md rounded-full font-caption text-caption-medium border transition-colors ${
+                    activeScenario === sc.key
+                      ? 'bg-primary text-on-primary border-primary'
+                      : 'bg-surface text-on-surface border-outline hover:border-primary'
+                  }`}
+                >
+                  {sc.label}
+                </button>
+              ))}
             </div>
 
-            {/* Season switcher & Run Agent */}
+            {/* Season switcher, Show SMS, Run Agent & Reset demo */}
             <div className="border-t border-outline pt-md flex flex-wrap items-center justify-between gap-sm">
-              <div className="flex items-center gap-xs">
+              <div className="flex flex-wrap items-center gap-xs">
                 <span className="font-caption text-caption text-on-surface-variant mr-xs">Season:</span>
                 {Object.values(reference.seasons || {}).map((s) => (
                   <button
@@ -229,7 +177,7 @@ export function ReviewerPanel({ data, busy, onReviewerAction, onRunAgent, onPrev
                 ))}
               </div>
 
-              <div className="flex items-center gap-xs">
+              <div className="flex flex-wrap items-center gap-xs">
                 <button
                   type="button"
                   disabled={busy}
@@ -250,7 +198,54 @@ export function ReviewerPanel({ data, busy, onReviewerAction, onRunAgent, onPrev
                   </span>
                   <span>{busy ? 'Running…' : 'Run Agent'}</span>
                 </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => handleScenario('fresh', { action: 'reset' })}
+                  className="h-[34px] px-md bg-surface text-error border border-outline rounded-full font-caption text-caption-medium hover:border-error disabled:opacity-60"
+                >
+                  Reset demo
+                </button>
               </div>
+            </div>
+
+            {/* Inline Live Agent Decision Summary (so reviewer doesn't have to switch tabs) */}
+            <div className="border-t border-outline pt-md flex flex-col gap-xs">
+              <div className="flex flex-wrap items-center justify-between gap-xs">
+                <span className="font-caption text-caption-medium text-on-surface">
+                  Live decision:{' '}
+                  <strong className="text-primary">
+                    {state.holdout
+                      ? 'HOLDOUT'
+                      : decision?.action === 'nudge'
+                        ? `NUDGE · ${decision.category} (${decision.trigger})`
+                        : 'HOLD'}
+                  </strong>
+                </span>
+                <span className="px-sm py-[2px] bg-primary-container text-on-primary-container rounded-full font-caption text-[11px] font-medium">
+                  Source: {agent.src || 'rule'}
+                  {agent.fallbackReason ? ` (${agent.fallbackReason})` : ''}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-xs font-caption text-[11px] text-on-surface-variant">
+                <span>
+                  Caps (90d): Home {stats.homeCount}/{stats.caps.home} · Salon {stats.salonCount}/{stats.caps.salon} · Total {stats.totalCount}/{stats.caps.total}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('checked')}
+                  className="text-primary font-medium underline"
+                >
+                  Guardrails: {(agent.checks || []).filter((c) => c.passed).length}/{(agent.checks || []).length || 0} passed
+                </button>
+              </div>
+              {(state.passports || [])[0] && (
+                <p className="font-caption text-[11px] text-on-surface-variant">
+                  Latest Passport: <strong>{state.passports[0].name}</strong> · Source:{' '}
+                  <strong>{state.passports[0].src}</strong>
+                  {state.passports[0].fallbackReason ? ` (${state.passports[0].fallbackReason})` : ''}
+                </p>
+              )}
             </div>
           </section>
         </div>

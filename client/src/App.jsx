@@ -19,7 +19,6 @@ export default function App() {
   const [toast, setToast] = useState('');
   const [notifVisible, setNotifVisible] = useState(false);
   const [notifMessage, setNotifMessage] = useState(null);
-  const [lastNotifKey, setLastNotifKey] = useState('');
 
   // Phone navigation state
   const [screen, setScreen] = useState('home'); // home | search | services | bookings | passport | my_home | improve
@@ -49,21 +48,12 @@ export default function App() {
     loadState();
   }, [loadState]);
 
-  // Show Messages push notification banner whenever a new live nudge fires (never in holdout)
+  // Hide any open SMS preview if holdout is turned on (never auto-pop on unrelated actions)
   useEffect(() => {
-    if (!data?.state) return;
-    const dec = data.state.agent?.decision;
-    if (dec && dec.action === 'nudge' && !data.state.holdout) {
-      const key = `${dec.category}|${dec.trigger}|${dec.title}|${data.state.days}`;
-      if (key !== lastNotifKey) {
-        setLastNotifKey(key);
-        setNotifMessage({ title: dec.title, body: dec.body });
-        setNotifVisible(true);
-      }
-    } else if (data.state.holdout) {
+    if (data?.state?.holdout) {
       setNotifVisible(false);
     }
-  }, [data, lastNotifKey]);
+  }, [data?.state?.holdout]);
 
   const withAction = async (fn, successMsg) => {
     setBusy(true);
@@ -294,7 +284,21 @@ export default function App() {
         busy={busy}
         onReviewerAction={async (payload) => {
           const res = await withAction(() => api.reviewerAction(payload));
-          if (res && ['reset', 'sample', 'sample_ro', 'sample_salon', 'advance', 'season'].includes(payload.action)) {
+          if (
+            res &&
+            [
+              'reset',
+              'sample',
+              'sample_ro',
+              'sample_salon',
+              'sample_bathroom',
+              'sample_follow_on',
+              'sample_reminder',
+              'advance',
+              'season'
+            ].includes(payload.action)
+          ) {
+            setNotifVisible(false);
             setScreen('home');
           }
         }}

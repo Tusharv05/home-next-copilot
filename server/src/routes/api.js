@@ -14,7 +14,10 @@ import {
   createInitialState,
   createSampleState,
   createRoScenarioState,
-  createSalonScenarioState
+  createSalonScenarioState,
+  createBathroomScenarioState,
+  createFollowOnScenarioState,
+  createReminderScenarioState
 } from '../engine/state.js';
 import {
   buildServiceHistory,
@@ -436,6 +439,24 @@ apiRouter.post('/reviewer', async (req, res) => {
     if (action === 'sample_salon') {
       state = createSalonScenarioState();
       await executeAndCommitAgent(key, state, 'sample_salon_loaded');
+      return res.json(buildClientPayload(state));
+    }
+
+    if (action === 'sample_bathroom') {
+      state = createBathroomScenarioState();
+      await executeAndCommitAgent(key, state, 'sample_bathroom_loaded');
+      return res.json(buildClientPayload(state));
+    }
+
+    if (action === 'sample_follow_on') {
+      state = createFollowOnScenarioState();
+      await executeAndCommitAgent(key, state, 'sample_follow_on_loaded');
+      return res.json(buildClientPayload(state));
+    }
+
+    if (action === 'sample_reminder') {
+      state = createReminderScenarioState();
+      await executeAndCommitAgent(key, state, 'sample_reminder_loaded');
       return res.json(buildClientPayload(state));
     }
 

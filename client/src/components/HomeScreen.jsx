@@ -294,7 +294,7 @@ export function HomeScreen({
                         answer: 'yes'
                       })
                     }
-                    className="min-h-[44px] px-md bg-primary-container text-on-primary-container border border-primary rounded-md font-label text-label-lg inline-flex items-center justify-center"
+                    className="min-h-[44px] px-md bg-surface text-on-surface border border-outline rounded-md font-label text-label-lg inline-flex items-center justify-center hover:border-primary hover:bg-primary-container transition-colors"
                   >
                     Yes
                   </button>
@@ -308,7 +308,7 @@ export function HomeScreen({
                         answer: 'no'
                       })
                     }
-                    className="min-h-[44px] px-md bg-surface text-on-surface border border-outline rounded-md font-label text-label-lg inline-flex items-center justify-center"
+                    className="min-h-[44px] px-md bg-surface text-on-surface border border-outline rounded-md font-label text-label-lg inline-flex items-center justify-center hover:border-primary hover:bg-primary-container transition-colors"
                   >
                     No
                   </button>

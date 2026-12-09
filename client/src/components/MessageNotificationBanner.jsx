@@ -31,6 +31,9 @@ export function MessageNotificationBanner({ message, visible, onOpen, onDismiss 
                 now
               </span>
             </div>
+            <p className="font-caption text-[10px] text-primary font-medium">
+              Reviewer preview of the text we would send
+            </p>
             <p className="font-body text-[13px] leading-[18px] text-on-surface">
               <span className="font-semibold">Home Next:</span> {message.title} {message.body}
             </p>
