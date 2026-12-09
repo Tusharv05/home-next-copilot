@@ -62,7 +62,7 @@ export function createSampleState() {
       src: 'sample',
       receipt: 'Foam-jet AC service, 1 split AC',
       note: 'Outdoor unit was dusty',
-      nextDueText: 'Around November, before summer'
+      nextDueText: 'Around February, before summer'
     },
     {
       id: 'sample-ro-1',
@@ -149,7 +149,7 @@ export function createSalonScenarioState() {
       src: 'sample',
       receipt: 'Foam-jet AC service, 1 split AC',
       note: '',
-      nextDueText: 'Around October, before summer'
+      nextDueText: 'Around October'
     },
     {
       id: 'sample-ro-ok',

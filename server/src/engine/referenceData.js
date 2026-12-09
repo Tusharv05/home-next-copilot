@@ -344,12 +344,60 @@ export const MONTH_NAMES = [
   'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
-// Convert a simulated offset in days into a natural month name (NEVER day counts)
-export function monthFromOffset(seasonKey, currentDays, offsetDays) {
-  const baseMonth = SEASONS[seasonKey]?.monthIndex ?? 2;
-  const elapsedMonths = Math.round((currentDays + offsetDays) / 30);
+// Canonical display names — NEVER call .toLowerCase() on a service name for display
+export const DISPLAY_NAMES = {
+  'AC service': 'AC service',
+  'Water purifier service': 'RO water purifier',
+  'Geyser service': 'Geyser',
+  'Kitchen chimney cleaning': 'Kitchen chimney',
+  'Washing machine service': 'Washing machine',
+  'Refrigerator service': 'Refrigerator',
+  'Microwave service': 'Microwave',
+  'Sofa or mattress cleaning': 'Sofa and mattress',
+  'Bathroom cleaning': 'Bathroom',
+  'Deep cleaning': 'Deep cleaning',
+  'Pest control': 'Pest control',
+  Salon: 'Salon'
+};
+
+export function displayName(category) {
+  return DISPLAY_NAMES[category] || category || '';
+}
+
+// Compute 1-based month (1..12) from simulated season, currentDays, and offsetDays
+export function computeDueMonth(seasonKey, currentDays, offsetDays) {
+  const baseMonth = SEASONS[seasonKey]?.monthIndex ?? 2; // 0-based (March = 2)
+  const elapsedMonths = Math.round((Number(currentDays || 0) + Number(offsetDays || 0)) / 30);
   const idx = ((baseMonth + elapsedMonths) % 12 + 12) % 12;
-  return MONTH_NAMES[idx];
+  return idx + 1; // 1..12
+}
+
+// Convert a simulated offset into a natural month name (NEVER day counts)
+export function monthFromOffset(seasonKey, currentDays, offsetDays) {
+  const m = computeDueMonth(seasonKey, currentDays, offsetDays);
+  return MONTH_NAMES[m - 1];
+}
+
+// Single canonical due-window formatter (month 1..12).
+// India seasons: summer Mar-Jun (3-6), monsoon Jun-Sep (6-9), post-monsoon Oct-Nov (10-11), winter Dec-Feb (12,1,2).
+// Season qualifier is attached ONLY when the month genuinely matches that season window.
+export function formatDueWindow({ category, month }) {
+  const m = ((Number(month) - 1) % 12 + 12) % 12 + 1; // 1..12
+  const monthName = MONTH_NAMES[m - 1];
+
+  if (category === 'AC service') {
+    // "before summer" ONLY for Jan, Feb, Mar (1..3)
+    return m >= 1 && m <= 3 ? `Around ${monthName}, before summer` : `Around ${monthName}`;
+  }
+  if (category === 'Geyser service') {
+    // "before winter" ONLY for Oct, Nov (10..11)
+    return m === 10 || m === 11 ? `Around ${monthName}, before winter` : `Around ${monthName}`;
+  }
+  if (category === 'Pest control') {
+    // "around monsoon" ONLY for Jun..Sep (6..9)
+    return m >= 6 && m <= 9 ? `Around ${monthName}, around monsoon` : `Around ${monthName}`;
+  }
+  return `Around ${monthName}`;
 }
 
 // Convert an approximate elapsed interval into natural months/weeks phrasing (NEVER day counts)

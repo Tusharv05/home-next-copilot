@@ -1,4 +1,4 @@
-import { STD, CADENCE_BY_NAME, approxElapsedText } from './referenceData.js';
+import { STD, CADENCE_BY_NAME, approxElapsedText, displayName } from './referenceData.js';
 import { computeNextDueText } from './history.js';
 
 // Deterministic template Passport (fallback on AI failure or grounding/wording gate fail)
@@ -26,6 +26,7 @@ export function buildTemplatePassport({ category, receipt, note, state, inputMod
 // Deterministic rule-based template Nudge (fallback on AI failure or 2x copy guardrail failure)
 export function buildTemplateNudge(candidate, state) {
   const cat = candidate.category;
+  const label = displayName(cat);
   const trigger = candidate.trigger;
   const rule = CADENCE_BY_NAME[cat];
   const track = candidate.track || rule?.track || 'home';
@@ -38,38 +39,36 @@ export function buildTemplateNudge(candidate, state) {
       category: cat,
       track: 'salon',
       trigger,
-      title: 'Ready for your next salon visit?',
+      title: 'Ready for your next Salon visit?',
       body: `Based on your own past bookings, you usually visit about every ${gapWeeks} weeks. Would you like to book?`,
-      reason: `Because your own salon bookings have a usual gap of about ${gapWeeks} weeks.`
+      reason: `Because your own Salon bookings have a usual gap of about ${gapWeeks} weeks.`
     };
   }
 
   // Seasonal prior (owned, unknown date — FR-9)
   if (candidate.prior && candidate.seasonal_prior) {
     const seasonName = state.season === 'winter' ? 'Winter' : 'Summer';
-    const itemWord = cat === 'AC service' ? 'air conditioner' : 'geyser';
     return {
       action: 'nudge',
       category: cat,
       track: 'home',
       trigger: 'season',
-      title: `Planning a ${itemWord} service?`,
-      body: `${seasonName} is close. Planning to get your ${itemWord} serviced before it hits?`,
-      reason: `Because you let us know you have a ${itemWord} and ${seasonName.toLowerCase()} is approaching.`
+      title: `Planning ${label}?`,
+      body: `${seasonName} is close. Planning to get your ${label} booked before it hits?`,
+      reason: `Because you let us know you have ${label} at home and ${seasonName.toLowerCase()} is approaching.`
     };
   }
 
   // Non-seasonal light check (owned, unknown date after ~3 weeks — FR-9)
   if (candidate.prior && !candidate.seasonal_prior) {
-    const lower = cat.replace(/\s+(service|cleaning)$/i, '').toLowerCase();
     return {
       action: 'nudge',
       category: cat,
       track: 'home',
       trigger: 'interval',
-      title: `A quick check on your ${lower}`,
-      body: `Has your ${lower} been serviced in the last few months? If not, it may be a good time to book.`,
-      reason: `Because you added your ${lower} to your home list and we have not logged a recent service yet.`
+      title: `A quick check on your ${label}`,
+      body: `Has your ${label} been serviced in the last few months? If not, it may be a good time to book.`,
+      reason: `Because you added ${label} to your home list and we have not logged a recent service yet.`
     };
   }
 
@@ -83,10 +82,10 @@ export function buildTemplateNudge(candidate, state) {
       trigger: 'life_event',
       title: isMoveIn ? 'Settling into your new place?' : 'Preparing for your move-out?',
       body: isMoveIn
-        ? 'Would you like a full deep clean before unpacking everything?'
-        : 'Would you like a deep clean before handing over the keys?',
+        ? 'Would you like Deep cleaning before unpacking everything?'
+        : 'Would you like Deep cleaning before handing over the keys?',
       reason: isMoveIn
-        ? 'Because you mentioned you recently moved in and a deep clean helps start fresh.'
+        ? 'Because you mentioned you recently moved in and Deep cleaning helps start fresh.'
         : 'Because you mentioned your lease is ending soon.'
     };
   }
@@ -98,9 +97,9 @@ export function buildTemplateNudge(candidate, state) {
       category: cat,
       track: 'home',
       trigger: 'follow_on',
-      title: `Follow up with ${cat.toLowerCase()}?`,
-      body: `Now that your deep cleaning is done, would you like to schedule ${cat.toLowerCase()} while everything is cleared?`,
-      reason: `Because ${cat.toLowerCase()} pairs well right after a home deep clean.`
+      title: `Follow up with ${label}?`,
+      body: `Now that your Deep cleaning is done, would you like to schedule ${label} while everything is cleared?`,
+      reason: `Because ${label} pairs well right after Deep cleaning.`
     };
   }
 
@@ -111,9 +110,9 @@ export function buildTemplateNudge(candidate, state) {
       category: cat,
       track: 'home',
       trigger: 'reminder',
-      title: `Still thinking about ${cat.toLowerCase()}?`,
-      body: `Just checking back on ${cat.toLowerCase()}. Would you like to book it now, or is everything fine?`,
-      reason: `Because this ${cat.toLowerCase()} check-in from a while back is still open.`
+      title: `Still thinking about ${label}?`,
+      body: `Just checking back on ${label}. Would you like to book it now, or is everything fine?`,
+      reason: `Because this ${label} check-in from a while back is still open.`
     };
   }
 
@@ -130,8 +129,8 @@ export function buildTemplateNudge(candidate, state) {
     category: cat,
     track: 'home',
     trigger,
-    title: `Time for ${cat.toLowerCase()}?`,
-    body: `Your ${cat.toLowerCase()} was ${elapsedPhrase}. Would you like to schedule a visit?`,
-    reason: `Because ${cat.toLowerCase()} is usually due every ${rule?.interval_text || 'few months'}, based on your home record.`
+    title: `Time for ${label}?`,
+    body: `Your ${label} was ${elapsedPhrase}. Would you like to schedule a visit?`,
+    reason: `Because ${label} is usually due every ${rule?.interval_text || 'few months'}, based on your home record.`
   };
 }

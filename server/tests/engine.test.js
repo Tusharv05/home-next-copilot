@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createInitialState } from '../src/engine/state.js';
 import {
   buildServiceHistory,
@@ -14,7 +17,14 @@ import {
   hasBannedCopy
 } from '../src/engine/guardrails.js';
 import { buildTemplateNudge } from '../src/engine/templates.js';
-import { PASSPORT_SERVICES } from '../src/engine/referenceData.js';
+import {
+  PASSPORT_SERVICES,
+  DISPLAY_NAMES,
+  displayName,
+  formatDueWindow
+} from '../src/engine/referenceData.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 test('Phase 2: Reactive services are always blocked by guardrails', () => {
   const s = createInitialState();
@@ -190,4 +200,75 @@ test('Phase 9: Holdout hides card & hold message contains no day counts', () => 
 
   const holdMsg = getHoldMessage(s, hist);
   assert.equal(hasDayCount(holdMsg), false);
+});
+
+test('Fix 2a: Display names keep exact casing (never "ac service" or "ro water purifier")', () => {
+  assert.equal(displayName('AC service'), 'AC service');
+  assert.equal(displayName('Water purifier service'), 'RO water purifier');
+  assert.equal(displayName('Geyser service'), 'Geyser');
+  assert.equal(displayName('Sofa or mattress cleaning'), 'Sofa and mattress');
+
+  const s = createInitialState();
+  const nudge = buildTemplateNudge(
+    { category: 'AC service', track: 'home', trigger: 'overdue', days_since_service: 300, prior: false },
+    s
+  );
+  assert.equal(nudge.title, 'Time for AC service?');
+  assert.ok(!nudge.title.includes('ac service'));
+  assert.ok(!nudge.body.includes('ac service'));
+  assert.ok(!nudge.reason.includes('ac service'));
+});
+
+test('Fix 2b: Due-date window never contradicts India seasons across all 12 months', () => {
+  for (let m = 1; m <= 12; m++) {
+    const ac = formatDueWindow({ category: 'AC service', month: m });
+    if (m >= 1 && m <= 3) {
+      assert.ok(ac.endsWith(', before summer'), `AC month ${m} should say before summer, got: ${ac}`);
+    } else {
+      assert.ok(!ac.includes('summer'), `AC month ${m} must NOT say before summer, got: ${ac}`);
+    }
+
+    const geyser = formatDueWindow({ category: 'Geyser service', month: m });
+    if (m === 10 || m === 11) {
+      assert.ok(geyser.endsWith(', before winter'), `Geyser month ${m} should say before winter, got: ${geyser}`);
+    } else {
+      assert.ok(!geyser.includes('winter'), `Geyser month ${m} must NOT say before winter, got: ${geyser}`);
+    }
+
+    const ro = formatDueWindow({ category: 'Water purifier service', month: m });
+    assert.ok(!ro.includes('summer') && !ro.includes('winter') && !ro.includes('monsoon'), `RO month ${m} should have no season qualifier, got: ${ro}`);
+    assert.equal(hasDayCount(ac) || hasDayCount(geyser) || hasDayCount(ro), false);
+  }
+});
+
+test('Fix 2c: No customer-facing template or phone screen text matches /\\bdays?\\b/i', () => {
+  const s = createInitialState();
+  for (const cat of Object.keys(DISPLAY_NAMES)) {
+    const n = buildTemplateNudge(
+      { category: cat, track: cat === 'Salon' ? 'salon' : 'home', trigger: 'overdue', days_since_service: 200, usual_gap_days: 28, prior: false },
+      s
+    );
+    assert.equal(/\bdays?\b/i.test(`${n.title} ${n.body} ${n.reason}`), false, `Found day/days in template for ${cat}`);
+  }
+
+  // Scan customer-facing React component files (excluding ReviewerPanel.jsx) for customer strings containing "day"/"days"
+  const clientComponentsDir = path.join(__dirname, '../../client/src/components');
+  const customerFiles = [
+    'HomeScreen.jsx',
+    'BookingsScreen.jsx',
+    'PassportScreen.jsx',
+    'MyHomeScreen.jsx',
+    'ImproveRemindersScreen.jsx',
+    'SearchScreen.jsx',
+    'ServicesScreen.jsx',
+    'MessageNotificationBanner.jsx'
+  ];
+  for (const file of customerFiles) {
+    const src = fs.readFileSync(path.join(clientComponentsDir, file), 'utf8');
+    // Extract JSX text nodes between > and < (ignoring comments and code identifiers)
+    const jsxTexts = [...src.matchAll(/>([^<>{}]+)</g)].map((m) => m[1].trim()).filter(Boolean);
+    for (const txt of jsxTexts) {
+      assert.equal(/\bdays?\b/i.test(txt), false, `Customer-facing text in ${file} contains "day(s)": "${txt}"`);
+    }
+  }
 });

@@ -6,7 +6,10 @@ import {
   ITEMS,
   CAP,
   GUESS_TO_DAYS,
-  monthFromOffset
+  monthFromOffset,
+  computeDueMonth,
+  formatDueWindow,
+  displayName
 } from './referenceData.js';
 
 // Helper: compute median of sorted numbers
@@ -394,7 +397,7 @@ export function getHoldMessage(state, history = null) {
   if (upcoming.length > 0) {
     const next = upcoming[0];
     const month = monthFromOffset(state.season, state.days, next.due_in_days);
-    return `Nothing is due yet. Next up: ${next.category}, around ${month}.`;
+    return `Nothing is due yet. Next up: ${displayName(next.category)}, around ${month}.`;
   }
   return 'Nothing is due right now. We will let you know when something is.';
 }
@@ -448,12 +451,9 @@ export function getActiveOneTapQuestion(state, hasLiveNudge) {
 // Compute estimated next-due month text for a Passport (deterministic, never by AI)
 export function computeNextDueText(state, categoryName, jobDay) {
   const rule = CADENCE_BY_NAME[categoryName];
-  if (!rule || !rule.typical_days) return 'Around next season';
+  if (!rule || !rule.typical_days) return 'In about 6 months';
   const typical = getTypicalDays(state, categoryName);
   const offsetFromNow = jobDay + typical - Number(state.days || 0);
-  const month = monthFromOffset(state.season, state.days, Math.max(30, offsetFromNow));
-  if (rule.season_hint === 'summer') return `Around ${month}, before summer`;
-  if (rule.season_hint === 'winter') return `Around ${month}, before winter`;
-  if (rule.season_hint === 'monsoon') return `Around ${month}, before monsoon`;
-  return `Around ${month}`;
+  const dueMonth = computeDueMonth(state.season, state.days, Math.max(30, offsetFromNow));
+  return formatDueWindow({ category: categoryName, month: dueMonth });
 }
