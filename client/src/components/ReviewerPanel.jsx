@@ -1,14 +1,27 @@
 import React, { useState } from 'react';
 
-export function ReviewerPanel({ data, busy, onReviewerAction, onRunAgent, onPreviewNotification }) {
+export function ReviewerPanel({
+  data,
+  reviewerDetails,
+  busy,
+  onReviewerAction,
+  onRunAgent,
+  onPreviewNotification,
+  onOpenCheckedTab
+}) {
   const [activeTab, setActiveTab] = useState('try'); // try | checked | why
   const [openTrace, setOpenTrace] = useState(null);
   const [activeScenario, setActiveScenario] = useState('fresh');
 
-  const { state, computed, reference, db, aiConfigured } = data;
+  const { state, computed, reference, aiConfigured } = data;
   const stats = computed.ledgerStats;
   const agent = state.agent || {};
   const decision = agent.decision;
+  const checks = reviewerDetails?.checks || [];
+  const trace = reviewerDetails?.trace || [];
+  const wouldHave = reviewerDetails?.wouldHave || [];
+  const checksPassed = agent.checksPassed ?? checks.filter((c) => c.passed).length;
+  const checksTotal = agent.checksTotal ?? checks.length;
 
   const handleScenario = async (key, payload) => {
     setActiveScenario(key);
@@ -46,7 +59,10 @@ export function ReviewerPanel({ data, busy, onReviewerAction, onRunAgent, onPrev
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => {
+                setActiveTab(tab.id);
+                if (tab.id === 'checked' && onOpenCheckedTab) onOpenCheckedTab();
+              }}
               className={`pb-md text-[14px] font-medium border-b-2 -mb-[1px] transition-colors ${
                 active
                   ? 'border-primary text-on-surface font-semibold'
@@ -233,10 +249,13 @@ export function ReviewerPanel({ data, busy, onReviewerAction, onRunAgent, onPrev
                 </span>
                 <button
                   type="button"
-                  onClick={() => setActiveTab('checked')}
+                  onClick={() => {
+                    setActiveTab('checked');
+                    if (onOpenCheckedTab) onOpenCheckedTab();
+                  }}
                   className="text-primary font-medium underline"
                 >
-                  Guardrails: {(agent.checks || []).filter((c) => c.passed).length}/{(agent.checks || []).length || 0} passed
+                  Guardrails: {checksPassed}/{checksTotal} passed
                 </button>
               </div>
               {(state.passports || [])[0] && (
@@ -327,11 +346,11 @@ export function ReviewerPanel({ data, busy, onReviewerAction, onRunAgent, onPrev
           {/* 12 Deterministic Guardrails */}
           <section className="bg-surface border border-outline rounded-md p-lg flex flex-col gap-sm">
             <h3 className="font-title text-title-sm font-bold text-on-surface">
-              Deterministic Guardrails ({(agent.checks || []).length})
+              Deterministic Guardrails ({checks.length})
             </h3>
-            {(agent.checks || []).length > 0 ? (
+            {checks.length > 0 ? (
               <ul className="divide-y divide-outline border border-outline rounded-sm overflow-hidden">
-                {agent.checks.map((c, i) => (
+                {checks.map((c, i) => (
                   <li key={i} className="px-md py-xs bg-surface flex items-start gap-sm">
                     <span
                       className={`material-symbols-outlined text-[16px] shrink-0 mt-[2px] ${
@@ -357,13 +376,13 @@ export function ReviewerPanel({ data, busy, onReviewerAction, onRunAgent, onPrev
           </section>
 
           {/* 5 Read-Only Tool Calls */}
-          {(agent.trace || []).length > 0 && (
+          {trace.length > 0 && (
             <section className="bg-surface border border-outline rounded-md p-lg flex flex-col gap-sm">
               <h3 className="font-title text-title-sm font-bold text-on-surface">
-                Read-only Agent Tools ({agent.trace.length})
+                Read-only Agent Tools ({trace.length})
               </h3>
               <div className="border border-outline rounded-sm divide-y divide-outline overflow-hidden">
-                {agent.trace.map((t, i) => (
+                {trace.map((t, i) => (
                   <div key={i}>
                     <button
                       type="button"
@@ -387,12 +406,12 @@ export function ReviewerPanel({ data, busy, onReviewerAction, onRunAgent, onPrev
           )}
 
           {/* Holdout would-have-sent log */}
-          {(state.wouldHave || []).length > 0 && (
+          {wouldHave.length > 0 && (
             <section className="bg-warning-container/40 border border-outline rounded-md p-md flex flex-col gap-xs">
               <span className="font-caption text-caption-medium text-on-warning-container">
-                Holdout &quot;would-have-sent&quot; log ({state.wouldHave.length})
+                Holdout &quot;would-have-sent&quot; log ({wouldHave.length})
               </span>
-              {state.wouldHave.slice(0, 5).map((w, i) => (
+              {wouldHave.slice(0, 5).map((w, i) => (
                 <p key={i} className="font-caption text-[11px] text-on-surface">
                   Day {w.day}: {w.cat} ({w.trigger}, {w.track}) — {w.title}
                 </p>

@@ -4,10 +4,10 @@ export function SearchScreen({ data, onBack, onSelectService }) {
   const [query, setQuery] = useState('');
   const { state, reference } = data;
   const recentPassport = (state.passports || [])[0];
-  const allServices = (reference.cadence || []).filter((c) => c.type === 'periodic');
+  const allServices = [...(reference.passportServices || []), 'Salon'];
 
   const filtered = allServices.filter((s) =>
-    s.category.toLowerCase().includes(query.trim().toLowerCase())
+    s.toLowerCase().includes(query.trim().toLowerCase())
   );
 
   return (
@@ -71,16 +71,13 @@ export function SearchScreen({ data, onBack, onSelectService }) {
           <div className="bg-surface border border-outline rounded-md divide-y divide-outline overflow-hidden">
             {filtered.map((svc) => (
               <button
-                key={svc.id}
+                key={svc}
                 type="button"
-                onClick={() => onSelectService(svc.category)}
+                onClick={() => onSelectService(svc)}
                 className="w-full min-h-[56px] px-lg py-md flex items-center justify-between text-left hover:bg-surface-page"
               >
                 <div>
-                  <p className="font-label text-label-lg text-on-surface">{svc.category}</p>
-                  <p className="font-caption text-caption text-on-surface-variant">
-                    Typical cadence: {svc.interval_text}
-                  </p>
+                  <p className="font-label text-label-lg text-on-surface">{svc}</p>
                 </div>
                 <span className="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">
                   chevron_right

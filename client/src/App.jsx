@@ -13,6 +13,7 @@ import { MessageNotificationBanner } from './components/MessageNotificationBanne
 
 export default function App() {
   const [data, setData] = useState(null);
+  const [reviewerDetails, setReviewerDetails] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -55,15 +56,35 @@ export default function App() {
     }
   }, [data?.state?.holdout]);
 
-  const withAction = async (fn, successMsg) => {
+  const loadReviewerDetails = useCallback(async () => {
+    try {
+      const payload = await api.getReviewerState();
+      if (payload?.reviewer) setReviewerDetails(payload.reviewer);
+    } catch {
+      // non-fatal
+    }
+  }, []);
+
+  const withAction = async (fn, successMsg, optimisticUpdater = null) => {
+    if (optimisticUpdater) {
+      setData((prev) => (prev ? optimisticUpdater(prev) : prev));
+    }
     setBusy(true);
     setError('');
     try {
       const payload = await fn();
       setData(payload);
+      if (payload?.reviewer) setReviewerDetails(payload.reviewer);
       if (successMsg) showToast(successMsg);
       return payload;
     } catch (err) {
+      // Friendly 429 rate-limit response still carries template fallback state
+      if (err.status === 429 && err.payload?.state) {
+        setData(err.payload);
+        if (err.payload.reviewer) setReviewerDetails(err.payload.reviewer);
+        showToast(err.message || 'AI limit reached; template used.');
+        return err.payload;
+      }
       showToast(err.message || 'Something went wrong.');
       return null;
     } finally {
@@ -138,11 +159,25 @@ export default function App() {
                   () => api.nudgeFeedback(fb),
                   fb.action === 'ok'
                     ? 'Logged as healthy. We will stay quiet about this for a while.'
-                    : 'Noted. We will not suggest this again.'
+                    : 'Noted. We will not suggest this again.',
+                  (prev) => ({
+                    ...prev,
+                    state: {
+                      ...prev.state,
+                      agent: { ...prev.state.agent, decision: { action: 'hold', reason: 'Updated.' } }
+                    }
+                  })
                 )
               }
               onAnswerQuestion={(ans) =>
-                withAction(() => api.answerQuestion(ans), 'Got it. Reminders updated.')
+                withAction(
+                  () => api.answerQuestion(ans),
+                  'Got it. Reminders updated.',
+                  (prev) => ({
+                    ...prev,
+                    computed: { ...prev.computed, activeQuestion: null }
+                  })
+                )
               }
             />
           )}
@@ -215,7 +250,23 @@ export default function App() {
                 )
               }
               onTogglePill={(itemKey) =>
-                withAction(() => api.togglePill(itemKey), 'Home appliances updated.')
+                withAction(
+                  () => api.togglePill(itemKey),
+                  'Home appliances updated.',
+                  (prev) => ({
+                    ...prev,
+                    state: {
+                      ...prev.state,
+                      profile: {
+                        ...prev.state.profile,
+                        items: {
+                          ...prev.state.profile.items,
+                          [itemKey]: prev.state.profile.items?.[itemKey] === true ? undefined : true
+                        }
+                      }
+                    }
+                  })
+                )
               }
               onAddToCalendar={(pp) =>
                 showToast(`Calendar reminder noted for ${pp.name} (${pp.nextDueText}).`)
@@ -281,7 +332,9 @@ export default function App() {
       {/* Reviewer Side Panel */}
       <ReviewerPanel
         data={data}
+        reviewerDetails={reviewerDetails}
         busy={busy}
+        onOpenCheckedTab={loadReviewerDetails}
         onReviewerAction={async (payload) => {
           const res = await withAction(() => api.reviewerAction(payload));
           if (

@@ -51,10 +51,13 @@ async function cleanupExpiredSessions() {
 }
 
 export async function initDatabase() {
+  if (pool && dbMode === 'neon_postgres') {
+    return { mode: dbMode, error: null };
+  }
   const url = (process.env.DATABASE_URL || '').trim();
   if (!url) {
     dbMode = 'local_fallback';
-    dbError = 'DATABASE_URL not set in server/.env (add your Neon PostgreSQL URL to enable live Neon persistence)';
+    dbError = 'DATABASE_URL not set';
     return { mode: dbMode, error: dbError };
   }
 
@@ -63,13 +66,18 @@ export async function initDatabase() {
       connectionString: url,
       ssl: { rejectUnauthorized: false },
       max: 5,
-      connectionTimeoutMillis: 8000
+      idleTimeoutMillis: 20000,
+      connectionTimeoutMillis: 6000
     });
-    await pool.query('SELECT 1');
-    categoryMap = await runMigrations(pool);
+    // Fast cold-start check: only run full migrations if schema is not yet initialized
+    try {
+      await pool.query('SELECT 1 FROM prototype_session LIMIT 1');
+    } catch {
+      categoryMap = await runMigrations(pool);
+    }
     dbMode = 'neon_postgres';
     dbError = null;
-    console.log('[DB] Connected to Neon PostgreSQL and verified schema.');
+    console.log('[DB] Connected to Neon PostgreSQL (pooled).');
     return { mode: dbMode, error: null };
   } catch (err) {
     console.error('[DB] Neon connection failed, falling back to local JSON store:', err.message);
