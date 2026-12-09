@@ -52,17 +52,17 @@ export function PassportScreen({
               <h2 className="font-title text-title-sm font-bold text-on-surface">{passport.name}</h2>
               <span
                 className={`px-sm py-xs rounded-full font-caption text-caption-medium shrink-0 ${
-                  passport.src === 'ai'
+                  passport.src === 'ai' || passport.src === 'gemini'
                     ? 'bg-[#EFF6FF] text-[#1D4ED8]'
                     : passport.src === 'template'
                       ? 'bg-warning-container text-on-warning-container'
                       : 'bg-surface-page border border-outline text-on-surface-variant'
                 }`}
               >
-                {passport.src === 'ai'
+                {passport.src === 'ai' || passport.src === 'gemini'
                   ? 'AI-written'
                   : passport.src === 'template'
-                    ? 'Template fallback'
+                    ? 'Template'
                     : 'Sample'}
               </span>
             </div>
@@ -77,7 +77,7 @@ export function PassportScreen({
               </p>
             )}
             <p className="font-caption text-[11px] text-on-surface-variant">
-              {passport.src === 'ai'
+              {passport.src === 'ai' || passport.src === 'gemini'
                 ? 'AI-written from your receipt and note.'
                 : 'Standard package template used.'}
             </p>

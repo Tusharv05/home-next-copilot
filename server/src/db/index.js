@@ -191,10 +191,16 @@ export async function recordPassportInPostgres(sessionKey, passportObj) {
       );
     }
 
+    const dbPassportSrc = passportObj.src === 'gemini' || passportObj.src === 'ai'
+      ? 'ai'
+      : passportObj.src === 'sample'
+        ? 'sample'
+        : 'template';
+
     const pRes = await pool.query(
       `INSERT INTO passport (booking_id, next_due_text, source, model_version)
        VALUES ($1, $2, $3, $4) RETURNING passport_id`,
-      [bookingId, passportObj.nextDueText || 'Around next season', passportObj.src, passportObj.modelVersion || null]
+      [bookingId, passportObj.nextDueText || 'Around next season', dbPassportSrc, passportObj.modelVersion || null]
     );
     const passportId = pRes.rows[0].passport_id;
 
@@ -229,9 +235,15 @@ export async function recordAgentRunInPostgres(sessionKey, triggerName, agentRes
     const customerId = cust.rows[0].customer_id;
 
     const decisionAction = agentResult.decision?.action === 'nudge' ? 'nudge' : 'hold';
-    const src = ['ai', 'ai_regenerated', 'template', 'rule'].includes(agentResult.src)
-      ? agentResult.src
-      : 'rule';
+    const srcMap = {
+      gemini: 'ai',
+      gemini_regenerated: 'ai_regenerated',
+      ai: 'ai',
+      ai_regenerated: 'ai_regenerated',
+      template: 'template',
+      rule: 'rule'
+    };
+    const src = srcMap[agentResult.src] || 'rule';
 
     const runRes = await pool.query(
       `INSERT INTO agent_run (customer_id, trigger, status, decision, source, duration_ms)

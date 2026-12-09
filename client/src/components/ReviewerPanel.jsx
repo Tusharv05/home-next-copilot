@@ -267,6 +267,7 @@ export function ReviewerPanel({ data, busy, onReviewerAction, onRunAgent, onPrev
               </h2>
               <span className="px-sm py-[2px] bg-primary-container text-on-primary-container rounded-full font-caption text-caption-medium">
                 Source: {agent.src || 'rule'}
+                {agent.fallbackReason ? ` (${agent.fallbackReason})` : ''}
               </span>
             </div>
 

@@ -347,14 +347,14 @@ export function BookingsScreen({
                   </div>
                   <span
                     className={`px-sm py-xs rounded-full font-caption text-caption-medium shrink-0 ${
-                      pp.src === 'ai'
+                      pp.src === 'ai' || pp.src === 'gemini'
                         ? 'bg-[#EFF6FF] text-[#1D4ED8]'
                         : pp.src === 'template'
                           ? 'bg-warning-container text-on-warning-container'
                           : 'bg-surface-page border border-outline text-on-surface-variant'
                     }`}
                   >
-                    {pp.src === 'ai' ? 'AI-written' : pp.src === 'template' ? 'Template' : 'Sample'}
+                    {pp.src === 'ai' || pp.src === 'gemini' ? 'AI-written' : pp.src === 'template' ? 'Template' : 'Sample'}
                   </span>
                 </div>
 

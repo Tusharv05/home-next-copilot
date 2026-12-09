@@ -79,7 +79,8 @@ async function executeAndCommitAgent(sessionKey, state, triggerName) {
     decision: result.decision,
     trace: result.trace,
     checks: result.checks,
-    src: result.src
+    src: result.src,
+    fallbackReason: result.fallbackReason || null
   };
 
   if (result.holdoutLogged && result.holdoutDecision) {
