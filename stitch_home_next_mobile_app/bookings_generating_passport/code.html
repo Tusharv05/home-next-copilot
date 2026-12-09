@@ -1,0 +1,168 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bookings — Generating Passport — Home Next</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6E42E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFEAFE',
+        'on-primary-container': '#3B1E8A',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-page': '#F6F6F7',
+        'on-surface-variant': '#6B6F76',
+        'outline': '#D9DCE1',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#B45309',
+        'success': '#1F7A4D',
+        'on-success': '#FFFFFF',
+        'error': '#B42318',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-medium': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface-page text-on-surface font-body antialiased">
+
+  <div class="w-full max-w-[360px] mx-auto min-h-[884px] bg-surface-page flex flex-col justify-between relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <div>
+      <!-- Android Status Bar (9:30) -->
+      <div class="h-7 px-lg bg-surface flex items-center justify-between text-on-surface">
+        <span data-design-text-token="caption-medium" class="font-caption text-caption-medium tabular-nums">9:30</span>
+        <div class="flex items-center gap-xs text-on-surface" aria-hidden="true">
+          <span class="material-symbols-outlined text-[15px]">signal_cellular_alt</span>
+          <span class="material-symbols-outlined text-[15px]">wifi</span>
+          <span class="material-symbols-outlined text-[15px]">battery_full</span>
+        </div>
+      </div>
+
+      <!-- Title-Only Header -->
+      <header class="bg-surface px-lg h-[56px] border-b border-outline flex items-center">
+        <h1 data-design-text-token="title-lg" class="font-title text-title-lg font-bold text-on-surface">Bookings</h1>
+      </header>
+
+      <!-- Main Content -->
+      <main class="px-lg py-lg flex flex-col gap-lg pb-24">
+
+        <!-- Generating Skeleton Passport Card -->
+        <section aria-label="Generating Home Passport">
+          <article class="bg-surface border border-outline rounded-md p-lg flex flex-col gap-lg">
+            <!-- Status Row with Teal Spinner -->
+            <div class="flex items-start gap-md">
+              <div class="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin shrink-0 mt-xs" aria-hidden="true"></div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">
+                Writing your Home Passport from your receipt and note...
+              </p>
+            </div>
+
+            <!-- Shimmering Grey Skeleton Bars -->
+            <div class="flex flex-col gap-md" aria-hidden="true">
+              <div class="flex items-center justify-between gap-md">
+                <div class="h-5 w-40 bg-outline/70 rounded-sm animate-pulse"></div>
+                <div class="h-5 w-16 bg-outline/50 rounded-full animate-pulse"></div>
+              </div>
+              <div class="h-4 w-full bg-outline/60 rounded-sm animate-pulse"></div>
+              <div class="h-4 w-5/6 bg-outline/60 rounded-sm animate-pulse"></div>
+              <div class="border-t border-outline pt-md flex flex-col gap-sm">
+                <div class="h-4 w-3/4 bg-outline/50 rounded-sm animate-pulse"></div>
+                <div class="h-4 w-2/3 bg-outline/50 rounded-sm animate-pulse"></div>
+              </div>
+            </div>
+
+            <!-- Cancel Text Button (No Percentages, No Countdown) -->
+            <div class="flex justify-center pt-xs">
+              <a href="../bookings/Bookings.html" class="min-h-[44px] px-lg inline-flex items-center justify-center font-label text-label-lg text-primary hover:underline">
+                <span data-design-text-token="label-lg">Cancel</span>
+              </a>
+            </div>
+          </article>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Bottom Tab Bar (64px) -->
+    <div class="sticky bottom-0 z-20 bg-surface border-t border-outline shadow-[0_-2px_10px_rgba(17,17,17,0.06)]">
+      <nav aria-label="Primary navigation" class="h-[64px] grid grid-cols-4 items-center">
+        <a href="../home/Home.html" class="min-h-[44px] h-full flex flex-col items-center justify-center gap-xs text-on-surface-variant">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+          <span data-design-text-token="caption" class="font-caption text-caption">Home</span>
+        </a>
+        <a href="../ac-care/AcCare.html" class="min-h-[44px] h-full flex flex-col items-center justify-center gap-xs text-on-surface-variant">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">handyman</span>
+          <span data-design-text-token="caption" class="font-caption text-caption">Services</span>
+        </a>
+        <a href="#bookings" aria-current="page" class="min-h-[44px] h-full flex flex-col items-center justify-center gap-xs text-primary">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">calendar_today</span>
+          <span data-design-text-token="caption-medium" class="font-caption text-caption-medium">Bookings</span>
+        </a>
+        <a href="#my-home" class="min-h-[44px] h-full flex flex-col items-center justify-center gap-xs text-on-surface-variant">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">verified_user</span>
+          <span data-design-text-token="caption" class="font-caption text-caption">My home</span>
+        </a>
+      </nav>
+    </div>
+
+  </div>
+
+
+</body></html>

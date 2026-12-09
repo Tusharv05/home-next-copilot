@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Confirmed — Home Next</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6E42E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFEAFE',
+        'on-primary-container': '#3B1E8A',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-page': '#F6F6F7',
+        'on-surface-variant': '#6B6F76',
+        'outline': '#D9DCE1',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#B45309',
+        'success': '#1F7A4D',
+        'on-success': '#FFFFFF',
+        'error': '#B42318',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-medium': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface-page text-on-surface font-body antialiased">
+
+  <!-- Android 360 x 800 Portrait App Shell (No App Bar, No Tab Bar) -->
+  <div class="w-full max-w-[360px] mx-auto min-h-[884px] bg-surface-page flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <div>
+      <!-- Android Status Bar (9:30) -->
+      <div class="h-7 px-lg bg-surface-page flex items-center justify-between text-on-surface">
+        <span data-design-text-token="caption-medium" class="font-caption text-caption-medium tabular-nums">9:30</span>
+        <div class="flex items-center gap-xs text-on-surface" aria-hidden="true">
+          <span class="material-symbols-outlined text-[15px]">signal_cellular_alt</span>
+          <span class="material-symbols-outlined text-[15px]">wifi</span>
+          <span class="material-symbols-outlined text-[15px]">battery_full</span>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <main class="px-lg pt-2xl pb-xl flex flex-col gap-xl">
+
+        <!-- Centred Teal Check Circle + Confirmation Title -->
+        <section class="flex flex-col items-center text-center gap-md">
+          <div class="w-20 h-20 rounded-full bg-primary-container flex items-center justify-center">
+            <div class="w-14 h-14 rounded-full bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[32px]" aria-hidden="true">check</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <h1 data-design-text-token="title-lg" class="font-title text-title-lg font-bold text-on-surface">Booking confirmed</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">Sun, Jul 17 at 07:00 AM, Kesnand Rd</p>
+          </div>
+        </section>
+
+        <!-- Card: What happens next -->
+        <section aria-labelledby="next-steps-heading">
+          <article class="bg-surface border border-outline rounded-md p-lg flex flex-col gap-md">
+            <h2 id="next-steps-heading" data-design-text-token="title-sm" class="font-title text-title-sm font-bold text-on-surface">What happens next</h2>
+
+            <ol class="flex flex-col gap-md">
+              <li class="flex items-start gap-md">
+                <div class="w-8 h-8 rounded-full bg-surface-page border border-outline text-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">engineering</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface pt-xs">A professional is assigned</p>
+              </li>
+
+              <li class="flex items-start gap-md">
+                <div class="w-8 h-8 rounded-full bg-surface-page border border-outline text-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications_active</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface pt-xs">You get a reminder</p>
+              </li>
+
+              <li class="flex items-start gap-md">
+                <div class="w-8 h-8 rounded-full bg-surface-page border border-outline text-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">After the service we create your Home Passport from your receipt</p>
+              </li>
+            </ol>
+          </article>
+        </section>
+
+        <!-- Light Teal Card: Your Home Passport -->
+        <section aria-labelledby="passport-info-heading">
+          <article class="bg-primary-container border border-primary/20 rounded-md p-lg flex items-start gap-md">
+            <span class="material-symbols-outlined text-[22px] text-primary shrink-0" aria-hidden="true">assignment_turned_in</span>
+            <div class="flex flex-col gap-xs">
+              <h2 id="passport-info-heading" data-design-text-token="title-sm" class="font-title text-title-sm font-bold text-on-primary-container">Your Home Passport</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-primary-container text-pretty">A record of what was done, so you know what is due next.</p>
+            </div>
+          </article>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Bottom Action Buttons -->
+    <div class="px-lg pb-xl flex flex-col gap-sm">
+      <a href="../bookings/Bookings.html" class="w-full min-h-[48px] px-lg bg-primary text-on-primary rounded-md font-label text-label-lg inline-flex items-center justify-center hover:opacity-95 transition-colors duration-state-change">
+        <span data-design-text-token="label-lg">View booking</span>
+      </a>
+      <a href="../home/Home.html" class="w-full min-h-[48px] px-lg bg-surface text-on-surface border border-outline rounded-md font-label text-label-lg inline-flex items-center justify-center hover:border-primary transition-colors duration-state-change">
+        <span data-design-text-token="label-lg">Back to Home</span>
+      </a>
+    </div>
+
+  </div>
+
+
+</body></html>

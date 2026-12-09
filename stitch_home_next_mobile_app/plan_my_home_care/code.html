@@ -1,0 +1,354 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plan my home care — Home Next</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6E42E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFEAFE',
+        'on-primary-container': '#3B1E8A',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-page': '#F6F6F7',
+        'on-surface-variant': '#6B6F76',
+        'outline': '#D9DCE1',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#B45309',
+        'success': '#1F7A4D',
+        'on-success': '#FFFFFF',
+        'error': '#B42318',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-medium': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface-page text-on-surface font-body antialiased">
+
+  <!-- Android 360 x 800 Portrait App Shell (No Tab Bar) -->
+  <div class="w-full max-w-[360px] mx-auto min-h-[884px] bg-surface-page flex flex-col justify-between relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <div>
+      <!-- Android Status Bar (9:30) -->
+      <div class="h-7 px-lg bg-surface flex items-center justify-between text-on-surface">
+        <span data-design-text-token="caption-medium" class="font-caption text-caption-medium tabular-nums">9:30</span>
+        <div class="flex items-center gap-xs text-on-surface" aria-hidden="true">
+          <span class="material-symbols-outlined text-[15px]">signal_cellular_alt</span>
+          <span class="material-symbols-outlined text-[15px]">wifi</span>
+          <span class="material-symbols-outlined text-[15px]">battery_full</span>
+        </div>
+      </div>
+
+      <!-- Sticky App Bar with Back Arrow -->
+      <header class="sticky top-0 z-20 bg-surface px-sm h-[56px] flex items-center gap-sm shadow-[0_1px_3px_rgba(17,17,17,0.06)]">
+        <a href="../home/Home.html" aria-label="Back" class="min-w-[44px] min-h-[44px] rounded-full inline-flex items-center justify-center text-on-surface hover:bg-surface-page focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Plan my home care</h1>
+      </header>
+
+      <!-- Main Content -->
+      <main class="px-lg py-lg flex flex-col gap-lg pb-28">
+
+        <!-- Rounded Search Field -->
+        <div class="relative">
+          <span class="material-symbols-outlined text-[20px] text-on-surface-variant absolute left-lg top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" aria-label="Search for &#34;AC&#34;" placeholder="Search for &#34;AC&#34;" class="w-full h-[48px] pl-[44px] pr-lg bg-surface border border-outline rounded-full font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0 focus:outline-none">
+        </div>
+
+        <!-- Row of Outlined Chips -->
+        <section aria-label="Filter care plans">
+          <div class="flex items-center gap-sm overflow-x-auto pb-xs">
+            <button type="button" onclick="toggleFilterChip(this)" aria-pressed="false" class="h-[40px] px-lg bg-surface text-on-surface border border-outline rounded-full font-body text-body-md shrink-0 inline-flex items-center justify-center hover:border-primary transition-colors duration-state-change">
+              <span data-design-text-token="body-md">Bestsellers</span>
+            </button>
+            <button type="button" onclick="toggleFilterChip(this)" aria-pressed="false" class="h-[40px] px-lg bg-surface text-on-surface border border-outline rounded-full font-body text-body-md shrink-0 inline-flex items-center justify-center hover:border-primary transition-colors duration-state-change">
+              <span data-design-text-token="body-md">Recommended</span>
+            </button>
+            <button type="button" onclick="toggleFilterChip(this)" aria-pressed="false" class="h-[40px] px-lg bg-surface text-on-surface border border-outline rounded-full font-body text-body-md shrink-0 inline-flex items-center justify-center hover:border-primary transition-colors duration-state-change">
+              <span data-design-text-token="body-md">Popular</span>
+            </button>
+            <button type="button" onclick="toggleFilterChip(this)" aria-pressed="false" class="h-[40px] px-lg bg-surface text-on-surface border border-outline rounded-full font-body text-body-md shrink-0 inline-flex items-center justify-center hover:border-primary transition-colors duration-state-change">
+              <span data-design-text-token="body-md">Quick</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Light Teal Strip Card: Aarav's care plan -->
+        <section aria-label="Personalised care plan">
+          <a href="#customise-plan" class="bg-primary-container border border-primary/20 rounded-md p-lg flex items-center justify-between gap-md">
+            <div class="flex items-center gap-md">
+              <span class="material-symbols-outlined text-[22px] text-primary shrink-0" aria-hidden="true">bookmark</span>
+              <div class="flex flex-col">
+                <span data-design-text-token="caption" class="font-caption text-caption text-on-primary-container">Based on your home</span>
+                <span data-design-text-token="title-sm" class="font-title text-title-sm font-bold text-on-surface">Aarav&#39;s care plan</span>
+              </div>
+            </div>
+            <span class="inline-flex items-center gap-xs font-label text-label-lg text-primary shrink-0">
+              <span data-design-text-token="label-lg">Customise</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+            </span>
+          </a>
+        </section>
+
+        <!-- Plan Card: Summer-ready bundle -->
+        <section aria-label="Recommended bundle">
+          <article class="bg-surface border border-outline rounded-md p-lg flex flex-col gap-md">
+            <!-- Top Row: Bookmark icon + Due soon amber tag -->
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">bookmark</span>
+              <span class="px-sm py-xs bg-warning-container text-on-warning-container rounded-full font-caption text-caption-medium">
+                <span data-design-text-token="caption-medium">Due soon</span>
+              </span>
+            </div>
+
+            <!-- Middle Row: Title/Meta Left + Add Button & Plain Price Right -->
+            <div class="flex items-start justify-between gap-md">
+              <div class="flex flex-col gap-xs min-w-0">
+                <h2 data-design-text-token="title-sm" class="font-title text-title-sm font-bold text-on-surface">Summer-ready bundle</h2>
+                <div class="flex items-center gap-xs text-on-surface-variant">
+                  <span class="material-symbols-outlined text-[14px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span data-design-text-token="caption" class="font-caption text-caption text-on-surface-variant tabular-nums">4.76 (978k) | 90 mins</span>
+                </div>
+                <a href="#customise-bundle" class="min-h-[44px] inline-flex items-center font-label text-label-lg text-primary underline w-fit">
+                  <span data-design-text-token="label-lg">Customise</span>
+                </a>
+              </div>
+
+              <div class="flex flex-col items-center gap-xs shrink-0">
+                <button type="button" onclick="activateStepper(this)" class="w-[72px] h-[36px] bg-surface text-primary border border-primary rounded-sm font-label text-label-lg inline-flex items-center justify-center hover:bg-primary-container transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Add</span>
+                </button>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">₹ 1,200</span>
+              </div>
+            </div>
+
+            <!-- Bulleted List Inside Card -->
+            <div class="border-t border-outline pt-md">
+              <ul class="list-disc pl-lg flex flex-col gap-xs font-body text-body-md text-on-surface">
+                <li>AC service</li>
+                <li>Water purifier service</li>
+                <li>Kitchen chimney clean</li>
+                <li>Bathroom clean</li>
+              </ul>
+            </div>
+          </article>
+        </section>
+
+        <!-- Collapsible Section 1: AC care -->
+        <section class="flex flex-col gap-md">
+          <button type="button" onclick="toggleSection(&#39;plan-ac-list&#39;, this)" aria-expanded="true" class="min-h-[44px] w-full flex items-center justify-between text-left">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md font-bold text-on-surface">AC care</h2>
+            <span class="material-symbols-outlined text-[22px] text-on-surface section-chevron" aria-hidden="true">expand_less</span>
+          </button>
+
+          <div id="plan-ac-list" class="flex flex-col gap-md">
+            <article class="bg-surface border border-outline rounded-md p-lg flex items-start gap-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBoYChxBD19AtV1DCa4QPXbTVEi4f_OhRvUUGjR0ri4tZGJzr_ft03TbW7zjsAWsSBMoxCRILttijsx2rVLe-ynvlXgilgxm9tadGHxq-uh-gfDLtZdW2Mjt-BL5Q2-cg1y_Wa6HWAeIJEqMMKC_BS0H4zRJtUDGG80UxYVYbEZOehErnZVqS9E9Emk1h9byyIs-WDUJVaOcxg7xe93brsH_VwA6Kfjzk9WNYRI0lvxM5-HtcFdUZDSWg8" alt="Split AC Lite Service" class="w-[96px] h-[96px] rounded-md object-cover border border-outline shrink-0">
+              <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Split AC Lite Service</h3>
+                <div class="flex items-center gap-xs text-on-surface-variant">
+                  <span class="material-symbols-outlined text-[14px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span data-design-text-token="caption" class="font-caption text-caption text-on-surface-variant tabular-nums">4.76 (978k) | 55 mins</span>
+                </div>
+                <div class="flex items-center justify-between gap-sm pt-sm">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">₹ 200</span>
+                  <button type="button" onclick="activateStepper(this)" class="w-[72px] h-[36px] bg-surface text-primary border border-primary rounded-sm font-label text-label-lg inline-flex items-center justify-center hover:bg-primary-container transition-colors duration-state-change shrink-0">
+                    <span data-design-text-token="label-lg">Add</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <article class="bg-surface border border-outline rounded-md p-lg flex items-start gap-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC4Dyppb_vfP8YFKLaUnZv5q7WlPLJ5YirLkboZt4Fhzo3_rnL66dJywve25M8g3z6BW5PrlI059Z1u-jbeUvxfjNVYxcSWuEHUiHXguBx2143o68bb7GeZ8ImdU4b_jGL3i-umlgOz1vAO5kX8qCuLDW1LdSx2Ydh_lvM-qB6ag6DQ6u79ssKDgJ8CKDcbhnpvn4QzUWDFiPCmSwRDRksWbI6WxcVJcfiq1ijXtPOMYA99mjvO" alt="Foam-Jet AC Service" class="w-[96px] h-[96px] rounded-md object-cover border border-outline shrink-0">
+              <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Foam-Jet AC Service</h3>
+                <div class="flex items-center gap-xs text-on-surface-variant">
+                  <span class="material-symbols-outlined text-[14px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span data-design-text-token="caption" class="font-caption text-caption text-on-surface-variant tabular-nums">4.82 (412k) | 60 mins</span>
+                </div>
+                <div class="flex items-center justify-between gap-sm pt-sm">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">₹ 450</span>
+                  <button type="button" onclick="activateStepper(this)" class="w-[72px] h-[36px] bg-surface text-primary border border-primary rounded-sm font-label text-label-lg inline-flex items-center justify-center hover:bg-primary-container transition-colors duration-state-change shrink-0">
+                    <span data-design-text-token="label-lg">Add</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Collapsible Section 2: Cleaning -->
+        <section class="flex flex-col gap-md">
+          <button type="button" onclick="toggleSection(&#39;plan-cleaning-list&#39;, this)" aria-expanded="true" class="min-h-[44px] w-full flex items-center justify-between text-left">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md font-bold text-on-surface">Cleaning</h2>
+            <span class="material-symbols-outlined text-[22px] text-on-surface section-chevron" aria-hidden="true">expand_less</span>
+          </button>
+
+          <div id="plan-cleaning-list" class="flex flex-col gap-md">
+            <article class="bg-surface border border-outline rounded-md p-lg flex items-start gap-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC87wGzgd-8hYn8JNJDTUoCU9Nnxm5JEJobAHWHhsoqFcXVsywfYd8cGpmarvR2kBXxnrpqLp9wjfTh79AIuSFfmjJ2NB-g1hGYUPtSjhCxG3YectCwmF-N9PljO805NJx3Z_KbuKxKbWcQtYJQH2ANPz1lf1wzNXuKT8k4KWNEmRAR0ats7bVbMpGZLrDMQdWLTIOaZqSZsznKd9SZJIt49rq7cIUcBi6A3bvIG6AT95TVHYX5krdwt4hk6VQG2R5g" alt="Bathroom Deep Clean" class="w-[96px] h-[96px] rounded-md object-cover border border-outline shrink-0">
+              <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Bathroom Deep Clean</h3>
+                <div class="flex items-center gap-xs text-on-surface-variant">
+                  <span class="material-symbols-outlined text-[14px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span data-design-text-token="caption" class="font-caption text-caption text-on-surface-variant tabular-nums">4.79 (310k) | 60 mins</span>
+                </div>
+                <div class="flex items-center justify-between gap-sm pt-sm">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">₹ 399</span>
+                  <button type="button" onclick="activateStepper(this)" class="w-[72px] h-[36px] bg-surface text-primary border border-primary rounded-sm font-label text-label-lg inline-flex items-center justify-center hover:bg-primary-container transition-colors duration-state-change shrink-0">
+                    <span data-design-text-token="label-lg">Add</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <article class="bg-surface border border-outline rounded-md p-lg flex items-start gap-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBSrL6yqEEL9jgysiF27C-9YfmcU8khVQByQAFdiPXMPRIkiDnl81Q6kxRJRb7xxpC6igPJ8rOYR2ttPSaVWGibHrm8OaR4g1ymdJ8Ww2uCFi9jMYeRzaEa-ZKVQckqmIWk_Mk3fBzBO2syJYtLm1I0Y3G6NynTxZa51CbF7zB69rSlGwvoShtQP6OPWiAc0EtTaVAT51BpEErrvRtDBcaPT3IaYtjP6V8nQiETERigGnXvLPUVvgOsGv1mw-5ZFsA" alt="Kitchen Chimney Clean" class="w-[96px] h-[96px] rounded-md object-cover border border-outline shrink-0">
+              <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Kitchen Chimney Clean</h3>
+                <div class="flex items-center gap-xs text-on-surface-variant">
+                  <span class="material-symbols-outlined text-[14px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span data-design-text-token="caption" class="font-caption text-caption text-on-surface-variant tabular-nums">4.75 (140k) | 50 mins</span>
+                </div>
+                <div class="flex items-center justify-between gap-sm pt-sm">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">₹ 499</span>
+                  <button type="button" onclick="activateStepper(this)" class="w-[72px] h-[36px] bg-surface text-primary border border-primary rounded-sm font-label text-label-lg inline-flex items-center justify-center hover:bg-primary-container transition-colors duration-state-change shrink-0">
+                    <span data-design-text-token="label-lg">Add</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Proceed to Address CTA -->
+        <a href="../summary-address/SummaryAddress.html" class="w-full min-h-[48px] px-lg bg-primary text-on-primary rounded-md font-label text-label-lg inline-flex items-center justify-center hover:opacity-95 transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Proceed to address</span>
+        </a>
+
+      </main>
+    </div>
+
+    <!-- Floating Dark Menu Pill (No Tab Bar) -->
+    <div class="sticky bottom-0 z-30 pb-lg flex justify-center pointer-events-none">
+      <button type="button" class="pointer-events-auto min-h-[44px] px-lg bg-on-surface text-on-primary rounded-full font-label text-label-lg inline-flex items-center gap-sm shadow-[0_4px_12px_rgba(17,17,17,0.18)]">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu</span>
+        <span data-design-text-token="label-lg">Menu</span>
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    function toggleFilterChip(btn) {
+      const pressed = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', pressed ? 'false' : 'true');
+      if (pressed) {
+        btn.className = 'h-[40px] px-lg bg-surface text-on-surface border border-outline rounded-full font-body text-body-md shrink-0 inline-flex items-center justify-center hover:border-primary transition-colors duration-state-change';
+      } else {
+        btn.className = 'h-[40px] px-lg bg-primary-container text-on-primary-container border border-primary rounded-full font-label text-label-lg shrink-0 inline-flex items-center justify-center transition-colors duration-state-change';
+      }
+    }
+
+    function toggleSection(listId, btn) {
+      const list = document.getElementById(listId);
+      const chevron = btn.querySelector('.section-chevron');
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+      if (expanded) {
+        list.classList.add('hidden');
+        list.classList.remove('flex');
+        if (chevron) chevron.textContent = 'expand_more';
+      } else {
+        list.classList.remove('hidden');
+        list.classList.add('flex');
+        if (chevron) chevron.textContent = 'expand_less';
+      }
+    }
+
+    function activateStepper(btn) {
+      const wrapper = document.createElement('div');
+      wrapper.setAttribute('data-qty', '1');
+      wrapper.className = 'w-[72px] h-[36px] bg-primary-container text-on-primary-container border border-primary rounded-sm font-label text-label-lg inline-flex items-center justify-between px-xs shrink-0';
+      wrapper.innerHTML = '<button type="button" onclick="updateQty(this, -1)" aria-label="Decrease quantity" class="w-6 h-full inline-flex items-center justify-center text-primary font-label text-label-lg">-</button><span data-design-text-token="label-lg" class="qty-value tabular-nums text-on-primary-container">1</span><button type="button" onclick="updateQty(this, 1)" aria-label="Increase quantity" class="w-6 h-full inline-flex items-center justify-center text-primary font-label text-label-lg">+</button>';
+      btn.replaceWith(wrapper);
+    }
+
+    function updateQty(btn, delta) {
+      const wrapper = btn.parentElement;
+      let qty = parseInt(wrapper.getAttribute('data-qty') || '1', 10) + delta;
+      if (qty <= 0) {
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.setAttribute('onclick', 'activateStepper(this)');
+        addBtn.className = 'w-[72px] h-[36px] bg-surface text-primary border border-primary rounded-sm font-label text-label-lg inline-flex items-center justify-center hover:bg-primary-container transition-colors duration-state-change shrink-0';
+        addBtn.innerHTML = '<span data-design-text-token="label-lg">Add</span>';
+        wrapper.replaceWith(addBtn);
+      } else {
+        wrapper.setAttribute('data-qty', String(qty));
+        wrapper.querySelector('.qty-value').textContent = String(qty);
+      }
+    }
+  </script>
+
+
+</body></html>

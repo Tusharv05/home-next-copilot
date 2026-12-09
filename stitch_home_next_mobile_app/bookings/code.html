@@ -1,0 +1,262 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bookings — Home Next</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6E42E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFEAFE',
+        'on-primary-container': '#3B1E8A',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-page': '#F6F6F7',
+        'on-surface-variant': '#6B6F76',
+        'outline': '#D9DCE1',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#B45309',
+        'success': '#1F7A4D',
+        'on-success': '#FFFFFF',
+        'error': '#B42318',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-medium': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface-page text-on-surface font-body antialiased">
+
+  <!-- Android 360 x 800 Portrait App Shell -->
+  <div class="w-full max-w-[360px] mx-auto min-h-[884px] bg-surface-page flex flex-col justify-between relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <div>
+      <!-- Android Status Bar (9:30) -->
+      <div class="h-7 px-lg bg-surface flex items-center justify-between text-on-surface">
+        <span data-design-text-token="caption-medium" class="font-caption text-caption-medium tabular-nums">9:30</span>
+        <div class="flex items-center gap-xs text-on-surface" aria-hidden="true">
+          <span class="material-symbols-outlined text-[15px]">signal_cellular_alt</span>
+          <span class="material-symbols-outlined text-[15px]">wifi</span>
+          <span class="material-symbols-outlined text-[15px]">battery_full</span>
+        </div>
+      </div>
+
+      <!-- Title-Only Header (No Back Arrow) -->
+      <header class="bg-surface px-lg h-[56px] border-b border-outline flex items-center">
+        <h1 data-design-text-token="title-lg" class="font-title text-title-lg font-bold text-on-surface">Bookings</h1>
+      </header>
+
+      <!-- Main Content -->
+      <main class="px-lg py-lg flex flex-col gap-lg pb-24">
+
+        <!-- Card 1: Add your last service -->
+        <section aria-labelledby="add-last-heading">
+          <article class="bg-surface border border-outline rounded-md p-lg flex flex-col gap-md">
+            <div class="flex flex-col gap-xs">
+              <h2 id="add-last-heading" data-design-text-token="title-sm" class="font-title text-title-sm font-bold text-on-surface">Add your last service</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                Paste your order receipt line and, if you like, one line about what happened. Nothing is needed from the professional.
+              </p>
+            </div>
+
+            <div class="flex flex-col gap-md">
+              <!-- Service Dropdown (48px) -->
+              <div class="flex flex-col gap-xs">
+                <label for="service-select" data-design-text-token="caption-medium" class="font-caption text-caption-medium text-on-surface">Service</label>
+                <select id="service-select" class="w-full h-[48px] px-md bg-surface border border-outline rounded-md font-body text-body-md text-on-surface focus:border-primary focus:ring-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <option selected>AC service</option>
+                  <option>Geyser service</option>
+                  <option>Water purifier service</option>
+                  <option>Kitchen chimney cleaning</option>
+                  <option>Washing machine service</option>
+                  <option>Refrigerator service</option>
+                  <option>Microwave service</option>
+                  <option>Sofa or mattress cleaning</option>
+                  <option>Bathroom cleaning</option>
+                  <option>Deep cleaning</option>
+                  <option>Pest control</option>
+                </select>
+              </div>
+
+              <!-- Multi-line Receipt line -->
+              <div class="flex flex-col gap-xs">
+                <label for="receipt-line" data-design-text-token="caption-medium" class="font-caption text-caption-medium text-on-surface">Receipt line</label>
+                <textarea id="receipt-line" rows="2" class="w-full min-h-[48px] px-md py-sm bg-surface border border-outline rounded-md font-body text-body-md text-on-surface focus:border-primary focus:ring-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">Foam-jet AC service, 1 split AC</textarea>
+              </div>
+
+              <!-- One-line Note Field with Teal-Outlined Round Mic Button -->
+              <div class="flex flex-col gap-xs">
+                <label for="note-input" data-design-text-token="caption-medium" class="font-caption text-caption-medium text-on-surface">One-line note (optional)</label>
+                <div class="relative flex items-center">
+                  <input id="note-input" type="text" maxlength="200" placeholder="One-line note (optional), type or speak" oninput="updateCharCount(this)" class="w-full h-[48px] pl-md pr-[56px] bg-surface border border-outline rounded-md font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <button type="button" aria-label="Speak your note" class="absolute right-xs w-10 h-10 rounded-full bg-surface border border-primary text-primary inline-flex items-center justify-center hover:bg-primary-container transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mic</span>
+                  </button>
+                </div>
+                <div class="flex items-start justify-between gap-sm">
+                  <p data-design-text-token="caption" class="font-caption text-caption text-on-surface-variant text-pretty">Your note is used only to write your Home Passport.</p>
+                  <span id="note-counter" data-design-text-token="caption" class="font-caption text-caption text-on-surface-variant tabular-nums shrink-0">0 / 200</span>
+                </div>
+              </div>
+
+              <!-- Full-Width Teal Button -->
+              <a href="../home-passport/HomePassport.html" class="w-full min-h-[48px] px-lg bg-primary text-on-primary rounded-md font-label text-label-lg inline-flex items-center justify-center hover:opacity-95 transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Generate Home Passport</span>
+              </a>
+            </div>
+          </article>
+        </section>
+
+        <!-- Card 2: Bathroom cleaning Passport (Sample) -->
+        <section aria-label="Sample Home Passport">
+          <article class="bg-surface border border-outline rounded-md p-lg flex flex-col gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm min-w-0">
+                <span class="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">assignment</span>
+                <h2 data-design-text-token="title-sm" class="font-title text-title-sm font-bold text-on-surface">Bathroom cleaning Passport</h2>
+              </div>
+              <span class="px-sm py-xs bg-surface-page border border-outline text-on-surface-variant rounded-full font-caption text-caption-medium shrink-0">
+                <span data-design-text-token="caption-medium">Sample</span>
+              </span>
+            </div>
+
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+              Covered: Tiles and grout scrubbed, Fittings descaled. Next due: Around April.
+            </p>
+
+            <button type="button" class="w-full min-h-[48px] px-lg bg-primary text-on-primary rounded-md font-label text-label-lg inline-flex items-center justify-center hover:opacity-95 transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">View Home Passport</span>
+            </button>
+          </article>
+        </section>
+
+        <!-- Card 3: Salon history (optional) -->
+        <section aria-labelledby="salon-heading">
+          <article class="bg-surface border border-outline rounded-md p-lg flex flex-col gap-md">
+            <div class="flex flex-col gap-xs">
+              <h2 id="salon-heading" data-design-text-token="title-sm" class="font-title text-title-sm font-bold text-on-surface">Salon history (optional)</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                Salon reminders use only your own bookings. We need at least 2 to guess your usual gap. No Passport is made for salon.
+              </p>
+            </div>
+
+            <p id="salon-status" data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+              Logged: 2 bookings. Usual gap about 4 weeks.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-sm">
+              <button type="button" onclick="logSalon(1)" class="min-h-[44px] px-md bg-surface border border-outline rounded-md font-label text-label-lg text-primary hover:border-primary transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Log one today</span>
+              </button>
+              <button type="button" onclick="logSalon(1)" class="min-h-[44px] px-md bg-surface border border-outline rounded-md font-label text-label-lg text-primary hover:border-primary transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Log one 4 weeks ago</span>
+              </button>
+              <button type="button" onclick="logSalon(0)" class="min-h-[44px] px-md bg-surface border border-outline rounded-md font-label text-label-lg text-on-surface-variant hover:border-primary transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Clear</span>
+              </button>
+            </div>
+          </article>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Bottom Tab Bar (64px) with Bookings Active -->
+    <div class="sticky bottom-0 z-20 bg-surface border-t border-outline shadow-[0_-2px_10px_rgba(17,17,17,0.06)]">
+      <nav data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" aria-label="Primary navigation" class="h-[64px] grid grid-cols-4 items-center">
+        <a href="../home/Home.html" class="min-h-[44px] h-full flex flex-col items-center justify-center gap-xs text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+          <span data-design-text-token="caption" class="font-caption text-caption">Home</span>
+        </a>
+        <a href="../ac-care/AcCare.html" class="min-h-[44px] h-full flex flex-col items-center justify-center gap-xs text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">handyman</span>
+          <span data-design-text-token="caption" class="font-caption text-caption">Services</span>
+        </a>
+        <a href="#bookings" aria-current="page" class="min-h-[44px] h-full flex flex-col items-center justify-center gap-xs text-primary">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">calendar_today</span>
+          <span data-design-text-token="caption-medium" class="font-caption text-caption-medium">Bookings</span>
+        </a>
+        <a href="../my-home/MyHome.html" class="min-h-[44px] h-full flex flex-col items-center justify-center gap-xs text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">verified_user</span>
+          <span data-design-text-token="caption" class="font-caption text-caption">My home</span>
+        </a>
+      </nav>
+    </div>
+
+  </div>
+
+  <script>
+    function updateCharCount(input) {
+      document.getElementById('note-counter').textContent = input.value.length + ' / 200';
+    }
+
+    let salonCount = 2;
+    function logSalon(delta) {
+      if (delta === 0) {
+        salonCount = 0;
+        document.getElementById('salon-status').textContent = 'Logged: 0 bookings. Add at least 2 to estimate your usual gap.';
+      } else {
+        salonCount += delta;
+        const gapText = salonCount >= 2 ? ' Usual gap about 4 weeks.' : ' Add 1 more to estimate your usual gap.';
+        document.getElementById('salon-status').textContent = 'Logged: ' + salonCount + (salonCount === 1 ? ' booking.' : ' bookings.') + gapText;
+      }
+    }
+  </script>
+
+
+</body></html>

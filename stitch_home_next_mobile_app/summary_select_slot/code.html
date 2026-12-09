@@ -1,0 +1,268 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Summary — Select Slot — Home Next</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6E42E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFEAFE',
+        'on-primary-container': '#3B1E8A',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-page': '#F6F6F7',
+        'on-surface-variant': '#6B6F76',
+        'outline': '#D9DCE1',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#B45309',
+        'success': '#1F7A4D',
+        'on-success': '#FFFFFF',
+        'error': '#B42318',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-medium': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface-page text-on-surface font-body antialiased">
+
+  <!-- Android 360 x 800 Portrait App Shell (No Tab Bar) -->
+  <div class="w-full max-w-[360px] mx-auto min-h-[884px] flex flex-col relative" style="background-color: #2B2B2B;" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Android Status Bar (9:30) -->
+    <div class="h-7 px-lg flex items-center justify-between text-on-primary" style="background-color: #2B2B2B;">
+      <span data-design-text-token="caption-medium" class="font-caption text-caption-medium tabular-nums">9:30</span>
+      <div class="flex items-center gap-xs text-on-primary" aria-hidden="true">
+        <span class="material-symbols-outlined text-[15px]">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[15px]">wifi</span>
+        <span class="material-symbols-outlined text-[15px]">battery_full</span>
+      </div>
+    </div>
+
+    <!-- Dark Grey (#2B2B2B) App Bar -->
+    <header class="h-[56px] px-sm flex items-center justify-between" style="background-color: #2B2B2B;">
+      <div class="flex items-center gap-xs">
+        <a href="../summary-address-filled/SummaryAddressFilled.html" aria-label="Back" class="min-w-[44px] min-h-[44px] rounded-full inline-flex items-center justify-center text-on-primary hover:opacity-80">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-primary">Summary</h1>
+      </div>
+
+      <a href="../home/Home.html" aria-label="Close" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center">
+        <span class="w-8 h-8 rounded-full bg-surface text-on-surface inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </span>
+      </a>
+    </header>
+
+    <!-- White Rounded-Top Sheet -->
+    <div class="flex-1 bg-surface rounded-t-lg flex flex-col justify-between">
+      <main class="px-lg py-lg flex flex-col gap-lg pb-24">
+
+        <!-- Address Row + Divider -->
+        <a href="../summary-address-filled/SummaryAddressFilled.html" class="min-h-[44px] flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm min-w-0">
+            <span class="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">home</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate">Home - D 105, Kesnand Rd, opp. t...</span>
+          </div>
+          <span class="material-symbols-outlined text-[20px] text-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <div class="border-t border-outline"></div>
+
+        <!-- Select Date of Service -->
+        <section aria-labelledby="date-heading" class="flex flex-col gap-md">
+          <div class="flex flex-col gap-xs">
+            <h2 id="date-heading" data-design-text-token="title-md" class="font-title text-title-md font-bold text-on-surface">Select date of service</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Your service will take about 2 hours 20 minutes</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-sm">
+            <button type="button" onclick="selectDate(this)" aria-pressed="false" class="date-card min-h-[68px] p-md bg-surface border border-outline rounded-md flex flex-col items-center justify-center gap-xs hover:border-primary transition-colors duration-state-change">
+              <span data-design-text-token="caption" class="font-caption text-caption text-on-surface-variant">Sat</span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tabular-nums">16</span>
+            </button>
+
+            <button type="button" onclick="selectDate(this)" aria-pressed="true" class="date-card min-h-[68px] p-md bg-primary-container border border-primary rounded-md flex flex-col items-center justify-center gap-xs transition-colors duration-state-change">
+              <span data-design-text-token="caption-medium" class="font-caption text-caption-medium text-on-primary-container">Sun</span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-primary-container tabular-nums">17</span>
+            </button>
+
+            <button type="button" onclick="selectDate(this)" aria-pressed="false" class="date-card min-h-[68px] p-md bg-surface border border-outline rounded-md flex flex-col items-center justify-center gap-xs hover:border-primary transition-colors duration-state-change">
+              <span data-design-text-token="caption" class="font-caption text-caption text-on-surface-variant">Mon</span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tabular-nums">18</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Grey Info Strip -->
+        <div class="bg-surface-page border border-outline rounded-md p-md flex items-center gap-sm">
+          <span class="material-symbols-outlined text-[20px] text-on-surface-variant shrink-0" aria-hidden="true">credit_card</span>
+          <p data-design-text-token="caption-medium" class="font-caption text-caption-medium text-on-surface">Free cancellation until 2 hours before your slot</p>
+        </div>
+
+        <!-- Time to Start the Service -->
+        <section aria-labelledby="time-heading" class="flex flex-col gap-md">
+          <h2 id="time-heading" data-design-text-token="title-md" class="font-title text-title-md font-bold text-on-surface">Time to start the service</h2>
+
+          <div class="grid grid-cols-3 gap-sm pt-xs">
+            <!-- 07:00 AM (Selected) -->
+            <button type="button" onclick="selectSlot(this)" aria-pressed="true" class="slot-btn min-h-[44px] px-xs bg-primary-container border border-primary text-on-primary-container rounded-sm font-label text-label-lg inline-flex items-center justify-center tabular-nums transition-colors duration-state-change">
+              <span data-design-text-token="caption-medium" class="font-caption text-caption-medium">07:00 AM</span>
+            </button>
+
+            <!-- 07:30 AM -->
+            <button type="button" onclick="selectSlot(this)" aria-pressed="false" class="slot-btn min-h-[44px] px-xs bg-surface border border-outline text-on-surface rounded-sm font-body text-body-md inline-flex items-center justify-center tabular-nums hover:border-primary transition-colors duration-state-change">
+              <span data-design-text-token="caption-medium" class="font-caption text-caption-medium">07:30 AM</span>
+            </button>
+
+            <!-- 08:00 AM with Amber High demand tag at top-right corner -->
+            <div class="relative">
+              <span class="absolute -top-sm right-0 z-10 px-xs py-0 bg-warning-container text-on-warning-container rounded-full font-caption text-caption-medium whitespace-nowrap">High demand</span>
+              <button type="button" onclick="selectSlot(this)" aria-pressed="false" class="slot-btn w-full min-h-[44px] px-xs bg-surface border border-outline text-on-surface rounded-sm font-body text-body-md inline-flex items-center justify-center tabular-nums hover:border-primary transition-colors duration-state-change">
+                <span data-design-text-token="caption-medium" class="font-caption text-caption-medium">08:00 AM</span>
+              </button>
+            </div>
+
+            <!-- 08:30 AM -->
+            <button type="button" onclick="selectSlot(this)" aria-pressed="false" class="slot-btn min-h-[44px] px-xs bg-surface border border-outline text-on-surface rounded-sm font-body text-body-md inline-flex items-center justify-center tabular-nums hover:border-primary transition-colors duration-state-change">
+              <span data-design-text-token="caption-medium" class="font-caption text-caption-medium">08:30 AM</span>
+            </button>
+
+            <!-- 09:00 AM (Unavailable state with grey text & strike icon) -->
+            <button type="button" disabled aria-label="09:00 AM unavailable" class="min-h-[44px] px-xs bg-surface-page border border-outline text-on-surface-variant rounded-sm font-caption text-caption inline-flex items-center justify-center gap-xs cursor-not-allowed">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">block</span>
+              <span data-design-text-token="caption" class="line-through tabular-nums">09:00 AM</span>
+            </button>
+
+            <!-- 09:30 AM -->
+            <button type="button" onclick="selectSlot(this)" aria-pressed="false" class="slot-btn min-h-[44px] px-xs bg-surface border border-outline text-on-surface rounded-sm font-body text-body-md inline-flex items-center justify-center tabular-nums hover:border-primary transition-colors duration-state-change">
+              <span data-design-text-token="caption-medium" class="font-caption text-caption-medium">09:30 AM</span>
+            </button>
+
+            <!-- 10:00 AM -->
+            <button type="button" onclick="selectSlot(this)" aria-pressed="false" class="slot-btn min-h-[44px] px-xs bg-surface border border-outline text-on-surface rounded-sm font-body text-body-md inline-flex items-center justify-center tabular-nums hover:border-primary transition-colors duration-state-change">
+              <span data-design-text-token="caption-medium" class="font-caption text-caption-medium">10:00 AM</span>
+            </button>
+
+            <!-- 10:30 AM -->
+            <button type="button" onclick="selectSlot(this)" aria-pressed="false" class="slot-btn min-h-[44px] px-xs bg-surface border border-outline text-on-surface rounded-sm font-body text-body-md inline-flex items-center justify-center tabular-nums hover:border-primary transition-colors duration-state-change">
+              <span data-design-text-token="caption-medium" class="font-caption text-caption-medium">10:30 AM</span>
+            </button>
+
+            <!-- 11:00 AM -->
+            <button type="button" onclick="selectSlot(this)" aria-pressed="false" class="slot-btn min-h-[44px] px-xs bg-surface border border-outline text-on-surface rounded-sm font-body text-body-md inline-flex items-center justify-center tabular-nums hover:border-primary transition-colors duration-state-change">
+              <span data-design-text-token="caption-medium" class="font-caption text-caption-medium">11:00 AM</span>
+            </button>
+
+            <!-- 11:30 AM -->
+            <button type="button" onclick="selectSlot(this)" aria-pressed="false" class="slot-btn min-h-[44px] px-xs bg-surface border border-outline text-on-surface rounded-sm font-body text-body-md inline-flex items-center justify-center tabular-nums hover:border-primary transition-colors duration-state-change">
+              <span data-design-text-token="caption-medium" class="font-caption text-caption-medium">11:30 AM</span>
+            </button>
+
+            <!-- 12:00 PM -->
+            <button type="button" onclick="selectSlot(this)" aria-pressed="false" class="slot-btn min-h-[44px] px-xs bg-surface border border-outline text-on-surface rounded-sm font-body text-body-md inline-flex items-center justify-center tabular-nums hover:border-primary transition-colors duration-state-change">
+              <span data-design-text-token="caption-medium" class="font-caption text-caption-medium">12:00 PM</span>
+            </button>
+
+            <!-- 12:30 PM -->
+            <button type="button" onclick="selectSlot(this)" aria-pressed="false" class="slot-btn min-h-[44px] px-xs bg-surface border border-outline text-on-surface rounded-sm font-body text-body-md inline-flex items-center justify-center tabular-nums hover:border-primary transition-colors duration-state-change">
+              <span data-design-text-token="caption-medium" class="font-caption text-caption-medium">12:30 PM</span>
+            </button>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Pinned Full-Width Bottom Action Bar -->
+      <div class="sticky bottom-0 z-20 bg-surface border-t border-outline shadow-[0_-2px_10px_rgba(17,17,17,0.06)] p-lg">
+        <button id="checkout-btn" type="button" onclick="window.location.href=&#39;../summary-checkout/SummaryCheckout.html&#39;" class="w-full min-h-[48px] px-lg bg-primary text-on-primary rounded-md font-label text-label-lg inline-flex items-center justify-center hover:opacity-95 transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Proceed to checkout</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function selectDate(btn) {
+      document.querySelectorAll('.date-card').forEach((card) => {
+        card.setAttribute('aria-pressed', 'false');
+        card.className = 'date-card min-h-[68px] p-md bg-surface border border-outline rounded-md flex flex-col items-center justify-center gap-xs hover:border-primary transition-colors duration-state-change';
+      });
+      btn.setAttribute('aria-pressed', 'true');
+      btn.className = 'date-card min-h-[68px] p-md bg-primary-container border border-primary rounded-md flex flex-col items-center justify-center gap-xs transition-colors duration-state-change';
+    }
+
+    function selectSlot(btn) {
+      document.querySelectorAll('.slot-btn').forEach((slot) => {
+        slot.setAttribute('aria-pressed', 'false');
+        slot.className = 'slot-btn w-full min-h-[44px] px-xs bg-surface border border-outline text-on-surface rounded-sm font-body text-body-md inline-flex items-center justify-center tabular-nums hover:border-primary transition-colors duration-state-change';
+      });
+      btn.setAttribute('aria-pressed', 'true');
+      btn.className = 'slot-btn w-full min-h-[44px] px-xs bg-primary-container border border-primary text-on-primary-container rounded-sm font-label text-label-lg inline-flex items-center justify-center tabular-nums transition-colors duration-state-change';
+
+      const checkoutBtn = document.getElementById('checkout-btn');
+      checkoutBtn.disabled = false;
+      checkoutBtn.className = 'w-full min-h-[48px] px-lg bg-primary text-on-primary rounded-md font-label text-label-lg inline-flex items-center justify-center hover:opacity-95 transition-colors duration-state-change';
+    }
+  </script>
+
+
+</body></html>

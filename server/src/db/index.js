@@ -1,0 +1,291 @@
+import pg from 'pg';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { runMigrations } from './migrate.js';
+import { createInitialState } from '../engine/state.js';
+
+const { Pool } = pg;
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const LOCAL_FALLBACK_FILE = path.join(__dirname, '../../.local-state.json');
+
+let pool = null;
+let dbMode = 'local_fallback';
+let dbError = null;
+let categoryMap = {};
+
+export async function initDatabase() {
+  const url = (process.env.DATABASE_URL || '').trim();
+  if (!url) {
+    dbMode = 'local_fallback';
+    dbError = 'DATABASE_URL not set in server/.env (add your Neon PostgreSQL URL to enable live Neon persistence)';
+    return { mode: dbMode, error: dbError };
+  }
+
+  try {
+    pool = new Pool({
+      connectionString: url,
+      ssl: { rejectUnauthorized: false },
+      max: 5,
+      connectionTimeoutMillis: 8000
+    });
+    await pool.query('SELECT 1');
+    categoryMap = await runMigrations(pool);
+    dbMode = 'neon_postgres';
+    dbError = null;
+    console.log('[DB] Connected to Neon PostgreSQL and verified schema.');
+    return { mode: dbMode, error: null };
+  } catch (err) {
+    console.error('[DB] Neon connection failed, falling back to local JSON store:', err.message);
+    dbMode = 'local_fallback';
+    dbError = err.message;
+    pool = null;
+    return { mode: dbMode, error: dbError };
+  }
+}
+
+export function getDbStatus() {
+  return {
+    mode: dbMode,
+    connected: dbMode === 'neon_postgres',
+    provider: dbMode === 'neon_postgres' ? 'Neon PostgreSQL' : 'Local JSON Fallback (Neon ready)',
+    error: dbError
+  };
+}
+
+function readLocalStore() {
+  try {
+    if (fs.existsSync(LOCAL_FALLBACK_FILE)) {
+      return JSON.parse(fs.readFileSync(LOCAL_FALLBACK_FILE, 'utf8'));
+    }
+  } catch {
+    // ignore corrupt local file
+  }
+  return {};
+}
+
+function writeLocalStore(store) {
+  try {
+    fs.writeFileSync(LOCAL_FALLBACK_FILE, JSON.stringify(store, null, 2), 'utf8');
+  } catch {
+    // ignore write errors
+  }
+}
+
+export async function loadSessionState(sessionKey = 'default_aarav') {
+  if (pool && dbMode === 'neon_postgres') {
+    try {
+      const res = await pool.query(
+        'SELECT state_json FROM prototype_session WHERE session_key = $1',
+        [sessionKey]
+      );
+      if (res.rows.length > 0 && res.rows[0].state_json) {
+        return res.rows[0].state_json;
+      }
+      const initial = createInitialState();
+      await saveSessionState(sessionKey, initial);
+      return initial;
+    } catch (err) {
+      console.error('[DB] Failed to load session from Neon:', err.message);
+    }
+  }
+
+  const store = readLocalStore();
+  if (!store[sessionKey]) {
+    store[sessionKey] = createInitialState();
+    writeLocalStore(store);
+  }
+  return store[sessionKey];
+}
+
+export async function saveSessionState(sessionKey = 'default_aarav', state) {
+  if (pool && dbMode === 'neon_postgres') {
+    try {
+      // Ensure customer exists
+      const custRes = await pool.query(
+        `INSERT INTO customer (external_key, name, city, segment)
+         VALUES ($1, 'Aarav', $2, 'working_professional')
+         ON CONFLICT (external_key) DO UPDATE SET city = EXCLUDED.city
+         RETURNING customer_id`,
+        [sessionKey, state.profile?.city || 'Pune']
+      );
+      const customerId = custRes.rows[0].customer_id;
+
+      // Sync home_profile
+      await pool.query(
+        `INSERT INTO home_profile (customer_id, num_acs, pets, children, allergies, deep_overdue, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, now())
+         ON CONFLICT (customer_id) DO UPDATE SET
+           num_acs = EXCLUDED.num_acs,
+           pets = EXCLUDED.pets,
+           children = EXCLUDED.children,
+           allergies = EXCLUDED.allergies,
+           deep_overdue = EXCLUDED.deep_overdue,
+           updated_at = now()`,
+        [
+          customerId,
+          Number(state.profile?.acs || 1),
+          Boolean(state.profile?.pets),
+          Boolean(state.profile?.kids),
+          Boolean(state.profile?.allergy),
+          Boolean(state.profile?.deepOverdue)
+        ]
+      );
+
+      // Sync experiment_assignment (holdout switch)
+      await pool.query(
+        `INSERT INTO experiment_assignment (customer_id, experiment, arm)
+         VALUES ($1, 'home_next_v1_2', $2)
+         ON CONFLICT (customer_id) DO UPDATE SET arm = EXCLUDED.arm`,
+        [customerId, state.holdout ? 'holdout' : 'treatment']
+      );
+
+      // Save full session state snapshot
+      await pool.query(
+        `INSERT INTO prototype_session (session_key, customer_id, state_json, updated_at)
+         VALUES ($1, $2, $3::jsonb, now())
+         ON CONFLICT (session_key) DO UPDATE SET
+           customer_id = EXCLUDED.customer_id,
+           state_json = EXCLUDED.state_json,
+           updated_at = now()`,
+        [sessionKey, customerId, JSON.stringify(state)]
+      );
+      return;
+    } catch (err) {
+      console.error('[DB] Failed to save session to Neon:', err.message);
+    }
+  }
+
+  const store = readLocalStore();
+  store[sessionKey] = state;
+  writeLocalStore(store);
+}
+
+export async function recordPassportInPostgres(sessionKey, passportObj) {
+  if (!pool || dbMode !== 'neon_postgres') return;
+  try {
+    const cust = await pool.query('SELECT customer_id FROM customer WHERE external_key = $1', [sessionKey]);
+    if (!cust.rows.length) return;
+    const customerId = cust.rows[0].customer_id;
+
+    const cat = await pool.query('SELECT category_id FROM service_category WHERE name = $1', [passportObj.name]);
+    if (!cat.rows.length) return;
+    const categoryId = cat.rows[0].category_id;
+
+    const bRes = await pool.query(
+      `INSERT INTO booking (customer_id, category_id, package_name) VALUES ($1, $2, 'Standard') RETURNING booking_id`,
+      [customerId, categoryId]
+    );
+    const bookingId = bRes.rows[0].booking_id;
+
+    if (passportObj.receipt) {
+      await pool.query(
+        `INSERT INTO receipt (booking_id, line_text) VALUES ($1, $2) ON CONFLICT (booking_id) DO NOTHING`,
+        [bookingId, passportObj.receipt]
+      );
+    }
+    if (passportObj.note) {
+      await pool.query(
+        `INSERT INTO booking_note (booking_id, text, input_mode) VALUES ($1, $2, $3) ON CONFLICT (booking_id) DO NOTHING`,
+        [bookingId, passportObj.note.slice(0, 200), passportObj.inputMode || 'typed']
+      );
+    }
+
+    const pRes = await pool.query(
+      `INSERT INTO passport (booking_id, next_due_text, source, model_version)
+       VALUES ($1, $2, $3, $4) RETURNING passport_id`,
+      [bookingId, passportObj.nextDueText || 'Around next season', passportObj.src, passportObj.modelVersion || null]
+    );
+    const passportId = pRes.rows[0].passport_id;
+
+    for (const item of passportObj.done || []) {
+      await pool.query(
+        `INSERT INTO passport_item (passport_id, section, text, grounded_in) VALUES ($1, 'covered', $2, 'checklist')`,
+        [passportId, item.slice(0, 90)]
+      );
+    }
+    for (const item of passportObj.watch || []) {
+      await pool.query(
+        `INSERT INTO passport_item (passport_id, section, text, grounded_in) VALUES ($1, 'watch', $2, 'checklist')`,
+        [passportId, item.slice(0, 90)]
+      );
+    }
+    for (const item of passportObj.no || []) {
+      await pool.query(
+        `INSERT INTO passport_item (passport_id, section, text, grounded_in) VALUES ($1, 'not_included', $2, 'checklist')`,
+        [passportId, item.slice(0, 90)]
+      );
+    }
+  } catch (err) {
+    console.error('[DB] Failed to record relational passport in Neon:', err.message);
+  }
+}
+
+export async function recordAgentRunInPostgres(sessionKey, triggerName, agentResult, durationMs = 0) {
+  if (!pool || dbMode !== 'neon_postgres') return;
+  try {
+    const cust = await pool.query('SELECT customer_id FROM customer WHERE external_key = $1', [sessionKey]);
+    if (!cust.rows.length) return;
+    const customerId = cust.rows[0].customer_id;
+
+    const decisionAction = agentResult.decision?.action === 'nudge' ? 'nudge' : 'hold';
+    const src = ['ai', 'ai_regenerated', 'template', 'rule'].includes(agentResult.src)
+      ? agentResult.src
+      : 'rule';
+
+    const runRes = await pool.query(
+      `INSERT INTO agent_run (customer_id, trigger, status, decision, source, duration_ms)
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING run_id`,
+      [customerId, triggerName, agentResult.status || 'done', decisionAction, src, durationMs]
+    );
+    const runId = runRes.rows[0].run_id;
+
+    let seq = 1;
+    for (const t of agentResult.trace || []) {
+      await pool.query(
+        `INSERT INTO tool_call (run_id, tool_name, arguments, result, seq) VALUES ($1, $2, $3::jsonb, $4::jsonb, $5)`,
+        [runId, t.tool, JSON.stringify(t.args || {}), JSON.stringify(t.result || {}), seq++]
+      );
+    }
+
+    for (const c of agentResult.checks || []) {
+      await pool.query(
+        `INSERT INTO guardrail_check (run_id, check_name, passed, detail) VALUES ($1, $2, $3, $4)`,
+        [runId, c.name, Boolean(c.passed), c.detail || '']
+      );
+    }
+
+    if (agentResult.decision?.action === 'nudge' && agentResult.decision?.category) {
+      const cat = await pool.query('SELECT category_id FROM service_category WHERE name = $1', [
+        agentResult.decision.category
+      ]);
+      if (cat.rows.length) {
+        const categoryId = cat.rows[0].category_id;
+        if (agentResult.holdoutLogged) {
+          await pool.query(
+            `INSERT INTO would_have_sent (run_id, customer_id, category_id, trigger_type) VALUES ($1, $2, $3, $4)`,
+            [runId, customerId, categoryId, agentResult.decision.trigger || 'interval']
+          );
+        } else {
+          await pool.query(
+            `INSERT INTO nudge (run_id, customer_id, category_id, title, body, copy_source, track, trigger_type, trigger_reason)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+            [
+              runId,
+              customerId,
+              categoryId,
+              agentResult.decision.title,
+              agentResult.decision.body,
+              src,
+              agentResult.decision.track || 'home',
+              agentResult.decision.trigger || 'interval',
+              agentResult.decision.reason || ''
+            ]
+          );
+        }
+      }
+    }
+  } catch (err) {
+    console.error('[DB] Failed to record relational agent run in Neon:', err.message);
+  }
+}

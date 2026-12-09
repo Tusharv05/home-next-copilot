@@ -1,0 +1,237 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Summary — Address (Keyboard Open) — Home Next</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6E42E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFEAFE',
+        'on-primary-container': '#3B1E8A',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-page': '#F6F6F7',
+        'on-surface-variant': '#6B6F76',
+        'outline': '#D9DCE1',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#B45309',
+        'success': '#1F7A4D',
+        'on-success': '#FFFFFF',
+        'error': '#B42318',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-medium': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface-page text-on-surface font-body antialiased">
+
+  <!-- Android 360 x 800 Portrait App Shell (No Tab Bar) -->
+  <div class="w-full max-w-[360px] mx-auto min-h-[884px] flex flex-col relative" style="background-color: #2B2B2B;" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Android Status Bar (9:30) -->
+    <div class="h-7 px-lg flex items-center justify-between text-on-primary" style="background-color: #2B2B2B;">
+      <span data-design-text-token="caption-medium" class="font-caption text-caption-medium tabular-nums">9:30</span>
+      <div class="flex items-center gap-xs text-on-primary" aria-hidden="true">
+        <span class="material-symbols-outlined text-[15px]">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[15px]">wifi</span>
+        <span class="material-symbols-outlined text-[15px]">battery_full</span>
+      </div>
+    </div>
+
+    <!-- Dark Grey (#2B2B2B) App Bar -->
+    <header class="h-[56px] px-sm flex items-center justify-between" style="background-color: #2B2B2B;">
+      <div class="flex items-center gap-xs">
+        <a href="../ac-care/AcCare.html" aria-label="Back" class="min-w-[44px] min-h-[44px] rounded-full inline-flex items-center justify-center text-on-primary hover:opacity-80">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-primary">Summary</h1>
+      </div>
+
+      <a href="../home/Home.html" aria-label="Close" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center">
+        <span class="w-8 h-8 rounded-full bg-surface text-on-surface inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </span>
+      </a>
+    </header>
+
+    <!-- Rounded Top Sheet Container: Compact Map + Elevated Sheet + Android Keyboard -->
+    <div class="flex-1 bg-surface-page rounded-t-lg overflow-hidden flex flex-col justify-between relative">
+
+      <!-- Compressed Map Area (Sheet moved up) -->
+      <div class="relative h-[144px] bg-surface-page overflow-hidden">
+        <svg class="absolute inset-0 w-full h-full object-cover" viewBox="0 0 360 180" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="360" height="180" fill="#F2F3F4"></rect>
+          <path d="M105 0 L165 0 L205 68 L172 86 L138 34 Z" fill="#CAE3CD"></path>
+          <path d="M210 92 L248 110 L225 148 L195 130 Z" fill="#CAE3CD"></path>
+          <path d="M148 -10 C182 40, 195 95, 228 128 C265 162, 315 170, 368 200" stroke="#B7CDD9" stroke-width="26" stroke-linecap="round" fill="none"></path>
+          <g fill="#E5E7E9">
+            <rect x="18" y="24" width="32" height="18" rx="2"></rect><rect x="64" y="22" width="28" height="22" rx="2"></rect>
+            <rect x="20" y="64" width="26" height="34" rx="2"></rect><rect x="62" y="70" width="36" height="24" rx="2"></rect>
+            <rect x="122" y="128" width="32" height="22" rx="2"></rect><rect x="262" y="30" width="32" height="24" rx="2"></rect>
+            <rect x="308" y="28" width="28" height="30" rx="2"></rect><rect x="256" y="88" width="34" height="24" rx="2"></rect>
+          </g>
+          <g stroke="#E1E3E6" stroke-width="5" stroke-linecap="round">
+            <path d="M0 54 H150"></path><path d="M0 112 H175"></path><path d="M0 166 H250"></path>
+            <path d="M56 0 V180"></path><path d="M112 0 V180"></path><path d="M168 110 V180"></path>
+            <path d="M254 0 V180"></path><path d="M298 0 V180"></path><path d="M112 96 L245 48"></path>
+          </g>
+          <g stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round">
+            <path d="M0 54 H150"></path><path d="M0 112 H175"></path><path d="M0 166 H250"></path>
+            <path d="M56 0 V180"></path><path d="M112 0 V180"></path><path d="M168 110 V180"></path>
+            <path d="M254 0 V180"></path><path d="M298 0 V180"></path><path d="M112 96 L245 48"></path>
+          </g>
+        </svg>
+
+        <!-- Center Pin -->
+        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+          <div class="w-16 h-16 rounded-full flex items-center justify-center border border-primary/25 bg-primary-container/70">
+            <span class="material-symbols-outlined text-[32px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+          </div>
+        </div>
+
+        <!-- Round Locate Me Button -->
+        <button type="button" aria-label="Locate me" class="absolute right-lg bottom-md min-w-[44px] min-h-[44px] rounded-full bg-surface border border-outline shadow-[0_2px_8px_rgba(17,17,17,0.12)] inline-flex items-center justify-center text-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">my_location</span>
+        </button>
+      </div>
+
+      <!-- White Bottom Sheet (Moved Up) -->
+      <section aria-label="Confirm service address" class="bg-surface rounded-t-lg shadow-[0_-4px_16px_rgba(17,17,17,0.10)] px-lg pt-md pb-lg flex flex-col gap-md relative z-10">
+        <div class="w-10 h-1 rounded-full bg-outline mx-auto" aria-hidden="true"></div>
+
+        <div class="flex flex-col gap-xs">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md font-bold text-on-surface">Kesnand Rd</h2>
+            <button type="button" class="min-h-[44px] px-md bg-surface border border-outline rounded-sm font-label text-label-lg text-primary">
+              <span data-design-text-token="label-lg">Change</span>
+            </button>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Kesnand Rd, opp. to Ayurvedic collage, Wagholi, Pune, Maharashtra 4...</p>
+        </div>
+
+        <div class="border-t border-outline"></div>
+
+        <!-- House / Flat Number Input (Focused) -->
+        <div class="flex flex-col gap-xs">
+          <label for="house-input-kb" data-design-text-token="caption-medium" class="font-caption text-caption-medium text-primary">House / Flat number*</label>
+          <input id="house-input-kb" type="text" value="Flat 402|" class="w-full h-[48px] px-md bg-surface border-2 border-primary rounded-md font-body text-body-md text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        </div>
+
+        <!-- Pinned Full-Width Button (Teal Active) -->
+        <button type="button" class="w-full min-h-[48px] px-lg bg-primary text-on-primary rounded-md font-label text-label-lg inline-flex items-center justify-center">
+          <span data-design-text-token="label-lg">Save and proceed to slots</span>
+        </button>
+      </section>
+
+      <!-- Android On-Screen Keyboard -->
+      <div aria-hidden="true" class="bg-surface-page border-t border-outline px-xs py-sm flex flex-col gap-sm select-none">
+        <div class="grid grid-cols-10 gap-xs">
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">q</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">w</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">e</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">r</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">t</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">y</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">u</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">i</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">o</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">p</div>
+        </div>
+        <div class="grid grid-cols-9 gap-xs px-md">
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">a</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">s</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">d</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">f</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">g</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">h</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">j</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">k</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">l</div>
+        </div>
+        <div class="grid grid-cols-9 gap-xs">
+          <div class="h-10 bg-outline/60 rounded-sm flex items-center justify-center text-on-surface">
+            <span class="material-symbols-outlined text-[18px]">shift</span>
+          </div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">z</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">x</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">c</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">v</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">b</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">n</div>
+          <div class="h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-body text-body-md text-on-surface">m</div>
+          <div class="h-10 bg-outline/60 rounded-sm flex items-center justify-center text-on-surface">
+            <span class="material-symbols-outlined text-[18px]">backspace</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-10 gap-xs items-center">
+          <div class="col-span-2 h-10 bg-outline/60 rounded-sm flex items-center justify-center font-caption text-caption-medium text-on-surface">?123</div>
+          <div class="col-span-6 h-10 bg-surface border border-outline rounded-sm flex items-center justify-center font-caption text-caption text-on-surface-variant">English</div>
+          <div class="col-span-2 h-10 bg-primary text-on-primary rounded-sm flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">check</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+
+</body></html>
