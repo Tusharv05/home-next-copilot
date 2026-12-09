@@ -228,6 +228,8 @@ CREATE TABLE IF NOT EXISTS prototype_session (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE INDEX IF NOT EXISTS idx_prototype_session_updated_at ON prototype_session (updated_at);
+
 -- Seed reference data
 INSERT INTO season_context (season, start_month, end_month, city_region) VALUES
   ('summer', 3, 5, 'IN'),

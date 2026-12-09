@@ -29,13 +29,25 @@ import {
   saveSessionState,
   recordPassportInPostgres,
   recordAgentRunInPostgres,
-  getDbStatus
+  getDbStatus,
+  isValidSessionId
 } from '../db/index.js';
 
 export const apiRouter = express.Router();
 
+// Middleware: require a valid UUID x-session-id on every route except /health
+apiRouter.use((req, res, next) => {
+  if (req.path === '/health') return next();
+  const raw = (req.headers['x-session-id'] || '').toString().trim();
+  if (!isValidSessionId(raw)) {
+    return res.status(400).json({ error: 'Valid UUID x-session-id header is required.' });
+  }
+  req.sessionId = raw;
+  next();
+});
+
 function getSessionKey(req) {
-  return (req.headers['x-session-key'] || 'default_aarav').toString().slice(0, 64);
+  return req.sessionId;
 }
 
 // Decorate raw state with computed views for the frontend

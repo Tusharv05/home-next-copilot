@@ -23,6 +23,7 @@ import {
   displayName,
   formatDueWindow
 } from '../src/engine/referenceData.js';
+import { isValidSessionId } from '../src/db/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -271,4 +272,11 @@ test('Fix 2c: No customer-facing template or phone screen text matches /\\bdays?
       assert.equal(/\bdays?\b/i.test(txt), false, `Customer-facing text in ${file} contains "day(s)": "${txt}"`);
     }
   }
+});
+
+test('Fix 3: Session ID validation accepts valid UUIDs and rejects non-UUIDs', () => {
+  assert.equal(isValidSessionId('550e8400-e29b-41d4-a716-446655440000'), true);
+  assert.equal(isValidSessionId('default_aarav'), false);
+  assert.equal(isValidSessionId(''), false);
+  assert.equal(isValidSessionId('../etc/passwd'), false);
 });

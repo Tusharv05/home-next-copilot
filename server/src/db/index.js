@@ -13,6 +13,42 @@ let pool = null;
 let dbMode = 'local_fallback';
 let dbError = null;
 let categoryMap = {};
+let lastCleanupAt = 0;
+const CLEANUP_INTERVAL_MS = 10 * 60 * 1000; // Run 7-day expiry cleanup at most once every 10 minutes
+const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+export const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isValidSessionId(id) {
+  return typeof id === 'string' && UUID_REGEX.test(id.trim());
+}
+
+async function cleanupExpiredSessions() {
+  const now = Date.now();
+  if (now - lastCleanupAt < CLEANUP_INTERVAL_MS) return;
+  lastCleanupAt = now;
+
+  if (pool && dbMode === 'neon_postgres') {
+    try {
+      await pool.query(`DELETE FROM prototype_session WHERE updated_at < now() - interval '7 days'`);
+      await pool.query(`DELETE FROM customer WHERE created_at < now() - interval '7 days' AND external_key NOT IN (SELECT session_key FROM prototype_session)`);
+    } catch (err) {
+      console.error('[DB] Session cleanup failed:', err.message);
+    }
+    return;
+  }
+
+  const store = readLocalStore();
+  let changed = false;
+  for (const [k, v] of Object.entries(store)) {
+    const ts = v?.__updatedAt ? Number(v.__updatedAt) : 0;
+    if (ts && now - ts > SESSION_TTL_MS) {
+      delete store[k];
+      changed = true;
+    }
+  }
+  if (changed) writeLocalStore(store);
+}
 
 export async function initDatabase() {
   const url = (process.env.DATABASE_URL || '').trim();
@@ -72,18 +108,21 @@ function writeLocalStore(store) {
   }
 }
 
-export async function loadSessionState(sessionKey = 'default_aarav') {
+export async function loadSessionState(sessionId) {
+  if (!isValidSessionId(sessionId)) {
+    throw new Error('Invalid session_id');
+  }
   if (pool && dbMode === 'neon_postgres') {
     try {
       const res = await pool.query(
         'SELECT state_json FROM prototype_session WHERE session_key = $1',
-        [sessionKey]
+        [sessionId]
       );
       if (res.rows.length > 0 && res.rows[0].state_json) {
         return res.rows[0].state_json;
       }
       const initial = createInitialState();
-      await saveSessionState(sessionKey, initial);
+      await saveSessionState(sessionId, initial);
       return initial;
     } catch (err) {
       console.error('[DB] Failed to load session from Neon:', err.message);
@@ -91,23 +130,30 @@ export async function loadSessionState(sessionKey = 'default_aarav') {
   }
 
   const store = readLocalStore();
-  if (!store[sessionKey]) {
-    store[sessionKey] = createInitialState();
+  if (!store[sessionId]) {
+    store[sessionId] = { ...createInitialState(), __updatedAt: Date.now() };
     writeLocalStore(store);
   }
-  return store[sessionKey];
+  const { __updatedAt, ...clean } = store[sessionId];
+  return clean;
 }
 
-export async function saveSessionState(sessionKey = 'default_aarav', state) {
+export async function saveSessionState(sessionId, state) {
+  if (!isValidSessionId(sessionId)) {
+    throw new Error('Invalid session_id');
+  }
+  // Fire-and-forget throttled 7-day cleanup
+  cleanupExpiredSessions().catch(() => {});
+
   if (pool && dbMode === 'neon_postgres') {
     try {
-      // Ensure customer exists
+      // Ensure customer exists for this session_id
       const custRes = await pool.query(
         `INSERT INTO customer (external_key, name, city, segment)
          VALUES ($1, 'Aarav', $2, 'working_professional')
          ON CONFLICT (external_key) DO UPDATE SET city = EXCLUDED.city
          RETURNING customer_id`,
-        [sessionKey, state.profile?.city || 'Pune']
+        [sessionId, state.profile?.city || 'Pune']
       );
       const customerId = custRes.rows[0].customer_id;
 
@@ -140,7 +186,7 @@ export async function saveSessionState(sessionKey = 'default_aarav', state) {
         [customerId, state.holdout ? 'holdout' : 'treatment']
       );
 
-      // Save full session state snapshot
+      // Save full session state snapshot keyed by session_id
       await pool.query(
         `INSERT INTO prototype_session (session_key, customer_id, state_json, updated_at)
          VALUES ($1, $2, $3::jsonb, now())
@@ -148,7 +194,7 @@ export async function saveSessionState(sessionKey = 'default_aarav', state) {
            customer_id = EXCLUDED.customer_id,
            state_json = EXCLUDED.state_json,
            updated_at = now()`,
-        [sessionKey, customerId, JSON.stringify(state)]
+        [sessionId, customerId, JSON.stringify(state)]
       );
       return;
     } catch (err) {
@@ -157,7 +203,7 @@ export async function saveSessionState(sessionKey = 'default_aarav', state) {
   }
 
   const store = readLocalStore();
-  store[sessionKey] = state;
+  store[sessionId] = { ...state, __updatedAt: Date.now() };
   writeLocalStore(store);
 }
 
