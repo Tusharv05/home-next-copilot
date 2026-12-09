@@ -47,7 +47,8 @@ export function buildTemplateNudge(candidate, state) {
 
   // Seasonal prior (owned, unknown date — FR-9)
   if (candidate.prior && candidate.seasonal_prior) {
-    const seasonName = state.season === 'winter' ? 'Winter' : 'Summer';
+    const seasonName =
+      state.season === 'winter' ? 'Winter' : state.season === 'monsoon' ? 'Monsoon' : 'Summer';
     return {
       action: 'nudge',
       category: cat,

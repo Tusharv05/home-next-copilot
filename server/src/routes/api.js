@@ -544,6 +544,8 @@ apiRouter.post('/reviewer', async (req, res) => {
       await executeAndCommitAgent(key, state, 'sample_reminder_loaded', runOpts);
     } else if (action === 'season' && SEASONS[season]) {
       state.season = season;
+      // Clear askDay cooldown when reviewer manually switches season so each season's question can be tested
+      state.askDay = null;
       await executeAndCommitAgent(key, state, 'season_changed', runOpts);
     } else if (action === 'advance' && Number(deltaDays) > 0) {
       state.days = Number(state.days || 0) + Number(deltaDays);

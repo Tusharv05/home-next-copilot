@@ -174,9 +174,10 @@ export function buildServiceHistory(state) {
     // FR-9: Owned item, unknown date (seasonal prior or non-seasonal light check after ~21 days)
     if (ownership === 'yes') {
       const sinceOwned = Math.max(0, now - (ownedDay[itemKey] ?? 0));
-      if (rule.season_hint !== 'any') {
-        // Seasonal item (AC, Geyser): eligible when season fits
-        if (rule.season_hint === season) {
+      const isMonsoonRo = cat === 'Water purifier service' && season === 'monsoon';
+      if (rule.season_hint !== 'any' || isMonsoonRo) {
+        // Seasonal item (AC in summer, Geyser in winter, RO in monsoon): eligible when season fits
+        if (rule.season_hint === season || isMonsoonRo) {
           entries.push({
             category: cat,
             item: itemKey,
@@ -433,6 +434,15 @@ export function getActiveOneTapQuestion(state, hasLiveNudge) {
         type: 'seasonal_yesno',
         itemKey: 'ac',
         title: 'Summer is near. Do you have an air conditioner?',
+        subtitle: 'One tap so we only remind you about what you actually have.'
+      };
+    }
+    if (state.season === 'monsoon' && getOwnership(state, 'ro') === 'unknown') {
+      return {
+        id: 'seasonal_ro',
+        type: 'seasonal_yesno',
+        itemKey: 'ro',
+        title: 'Monsoon is near. Do you have a water purifier at home?',
         subtitle: 'One tap so we only remind you about what you actually have.'
       };
     }
