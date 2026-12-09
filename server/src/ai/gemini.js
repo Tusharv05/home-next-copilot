@@ -1,5 +1,5 @@
 import { GoogleGenAI, Type } from '@google/genai';
-import { CADENCE, ADJACENCY, STD, SEASONS, monthFromOffset } from '../engine/referenceData.js';
+import { CADENCE, ADJACENCY, STD, SEASONS, monthFromOffset, getServiceCopy } from '../engine/referenceData.js';
 import {
   buildServiceHistory,
   getEligibleCandidates,
@@ -346,7 +346,7 @@ STRICT RULES:
 - Never nudge reactive services (Electrician, Plumber, Carpenter).
 - Hold if eligible_categories is empty, or if a cap or quiet period applies, or if unsure.
 - If eligible_categories is non-empty and under caps with no quiet period, pick the TOP eligible category (exact category string from eligible_categories[0]).
-- Keep exact proper casing for service names (e.g., "AC service", "RO water purifier", "Geyser", "Kitchen chimney", "Washing machine", "Salon"). Never lowercase "AC" or "RO".
+- Keep natural English phrasing: use an article plus lowercase noun phrase inside sentences (e.g., "Time for a bathroom cleaning?", "Your bathroom was last cleaned about 3 months ago", "Time for an AC service?", "Your water purifier was last serviced..."). NEVER put a raw Title Case category name in the middle of a sentence (never "Your Bathroom was last done" or "Time for Geyser?"), and NEVER lowercase "AC".
 - Explain your reason in ONE sentence starting with "Because".
 - Use months, weeks, or seasons ONLY. NEVER use any number of days or the word "day" or "days".
 - NEVER use price, offer, discount, coupon, membership, free, plus, %, ₹, or $.
@@ -405,9 +405,15 @@ export async function runHomeCareAgent(
   }
 
   if (ai) {
+    const copyHint = getServiceCopy(eligible[0].category);
     const basePrompt = `Trigger: ${triggerName}
 Read-only tool outputs:
 ${JSON.stringify(toolOutputs, null, 2)}
+
+Preferred phrasing for ${eligible[0].category}:
+- Noun phrase with article: "${copyHint.title}"
+- Past-tense history opener: "${copyHint.history}"
+- Reason phrase: "${copyHint.reason_phrase}"
 
 Choose action "nudge" for the top eligible category (${eligible[0].category}, trigger: ${eligible[0].trigger}) unless a cap or quiet period blocks it, in which case choose "hold". Return JSON matching the schema.`;
 

@@ -8,6 +8,10 @@ const BANNED_COPY_REGEX =
 // Banned day counts or word "day"/"days" in customer-facing text (Section 4.8 & 9.9)
 const DAY_COUNT_REGEX = /\b(\d+\s*days?|days?)\b/i;
 
+// Rejects awkward mid-sentence Title Case category names (e.g. "Your Bathroom was last done", "Time for Geyser?") or lowercase "ac"
+const AWKWARD_MID_SENTENCE_REGEX =
+  /(?:[a-z]\s+(?:Bathroom|Geyser|Kitchen chimney|Washing machine|Refrigerator|Microwave|Sofa|Deep cleaning|Pest control|Water purifier|Salon)\b|\bac\b)/;
+
 export function hasBannedCopy(text) {
   if (!text) return false;
   return BANNED_COPY_REGEX.test(String(text));
@@ -16,6 +20,11 @@ export function hasBannedCopy(text) {
 export function hasDayCount(text) {
   if (!text) return false;
   return DAY_COUNT_REGEX.test(String(text));
+}
+
+export function hasAwkwardServiceCasing(text) {
+  if (!text) return false;
+  return AWKWARD_MID_SENTENCE_REGEX.test(String(text));
 }
 
 // Tokenize text for grounding check (Unicode-safe for Hindi/Devanagari + English/Hinglish)
@@ -196,6 +205,12 @@ export function runAgentGuardrails({ draft, state, history, eligible }) {
   const copyOk = !hasBannedCopy(customerText);
   if (!addCheck('copy_filter', copyOk, copyOk ? 'Clean copy (no price/offer/discount words)' : 'Banned promotional or price word detected')) {
     return { outcome: 'copy_fail', reason: 'Banned promotional/price wording detected', checks, copyFailed: true };
+  }
+
+  // 10b. Natural phrasing check (no mid-sentence Title Case category names or lowercase "ac")
+  const naturalOk = !hasAwkwardServiceCasing(customerText);
+  if (!addCheck('natural_phrasing', naturalOk, naturalOk ? 'Natural sentence phrasing & proper AC casing' : 'Awkward mid-sentence category casing or lowercase "ac" detected')) {
+    return { outcome: 'copy_fail', reason: 'Awkward mid-sentence category casing detected', checks, copyFailed: true };
   }
 
   // 11. Holdout check

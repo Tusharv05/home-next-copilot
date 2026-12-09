@@ -19,12 +19,14 @@ import {
   validatePassportOutput,
   runAgentGuardrails,
   hasDayCount,
-  hasBannedCopy
+  hasBannedCopy,
+  hasAwkwardServiceCasing
 } from '../src/engine/guardrails.js';
 import { buildTemplateNudge } from '../src/engine/templates.js';
 import {
   PASSPORT_SERVICES,
   DISPLAY_NAMES,
+  SERVICE_COPY,
   displayName,
   formatDueWindow
 } from '../src/engine/referenceData.js';
@@ -208,21 +210,42 @@ test('Phase 9: Holdout hides card & hold message contains no day counts', () => 
   assert.equal(hasDayCount(holdMsg), false);
 });
 
-test('Fix 2a: Display names keep exact casing (never "ac service" or "ro water purifier")', () => {
-  assert.equal(displayName('AC service'), 'AC service');
-  assert.equal(displayName('Water purifier service'), 'RO water purifier');
-  assert.equal(displayName('Geyser service'), 'Geyser');
-  assert.equal(displayName('Sofa or mattress cleaning'), 'Sofa and mattress');
-
+test('Fix 2a: All 12 services render natural titles, past-tense bodies, and reasons (no awkward casing)', () => {
   const s = createInitialState();
-  const nudge = buildTemplateNudge(
-    { category: 'AC service', track: 'home', trigger: 'overdue', days_since_service: 300, prior: false },
+  const renderedTitles = [];
+  for (const cat of Object.keys(SERVICE_COPY)) {
+    const nudge = buildTemplateNudge(
+      {
+        category: cat,
+        track: cat === 'Salon' ? 'salon' : 'home',
+        trigger: 'overdue',
+        days_since_service: 90,
+        usual_gap_days: 28,
+        prior: false
+      },
+      s
+    );
+    renderedTitles.push(`${cat} => ${nudge.title}`);
+    const full = `${nudge.title} | ${nudge.body} | ${nudge.reason}`;
+    assert.ok(!full.includes('Bathroom was last done'), `Awkward bathroom copy in ${cat}: ${full}`);
+    assert.ok(!/\bac\b/.test(full), `Lowercase "ac" in ${cat}: ${full}`);
+    assert.equal(/\bdays?\b/i.test(full), false, `Day count in ${cat}: ${full}`);
+    assert.equal(hasAwkwardServiceCasing(full), false, `Awkward mid-sentence casing in ${cat}: ${full}`);
+  }
+  console.log('12 rendered titles:\n' + renderedTitles.map((t) => '  - ' + t).join('\n'));
+
+  // Confirm Bathroom wording specifically
+  const bath = buildTemplateNudge(
+    { category: 'Bathroom cleaning', track: 'home', trigger: 'overdue', days_since_service: 90, prior: false },
     s
   );
-  assert.equal(nudge.title, 'Time for AC service?');
-  assert.ok(!nudge.title.includes('ac service'));
-  assert.ok(!nudge.body.includes('ac service'));
-  assert.ok(!nudge.reason.includes('ac service'));
+  assert.equal(bath.title, 'Time for a bathroom cleaning?');
+  assert.ok(bath.body.startsWith('Your bathroom was last cleaned about 3 months ago.'));
+
+  // Confirm guardrail rejects mid-sentence Title Case category name
+  assert.equal(hasAwkwardServiceCasing('Your Bathroom was last done about 3 months ago.'), true);
+  assert.equal(hasAwkwardServiceCasing('Time for ac service?'), true);
+  assert.equal(hasAwkwardServiceCasing('Time for a bathroom cleaning?'), false);
 });
 
 test('Fix 2b: Due-date window never contradicts India seasons across all 12 months', () => {

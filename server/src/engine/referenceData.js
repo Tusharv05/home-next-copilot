@@ -344,24 +344,99 @@ export const MONTH_NAMES = [
   'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
-// Canonical display names — NEVER call .toLowerCase() on a service name for display
-export const DISPLAY_NAMES = {
-  'AC service': 'AC service',
-  'Water purifier service': 'RO water purifier',
-  'Geyser service': 'Geyser',
-  'Kitchen chimney cleaning': 'Kitchen chimney',
-  'Washing machine service': 'Washing machine',
-  'Refrigerator service': 'Refrigerator',
-  'Microwave service': 'Microwave',
-  'Sofa or mattress cleaning': 'Sofa and mattress',
-  'Bathroom cleaning': 'Bathroom',
-  'Deep cleaning': 'Deep cleaning',
-  'Pest control': 'Pest control',
-  Salon: 'Salon'
+// Canonical copy table keyed by service category (article + noun phrase, past-tense history, reason phrase, chip label)
+export const SERVICE_COPY = {
+  'AC service': {
+    title: 'an AC service',
+    history: 'Your AC was last serviced',
+    reason_phrase: 'your AC service is usually due every 6 to 12 months',
+    chip: 'AC service'
+  },
+  'Water purifier service': {
+    title: 'a water purifier service',
+    history: 'Your water purifier was last serviced',
+    reason_phrase: 'your water purifier service is usually due every 6 to 12 months',
+    chip: 'RO water purifier'
+  },
+  'Geyser service': {
+    title: 'a geyser service',
+    history: 'Your geyser was last serviced',
+    reason_phrase: 'your geyser service is usually due once a year before winter',
+    chip: 'Geyser'
+  },
+  'Kitchen chimney cleaning': {
+    title: 'a kitchen chimney cleaning',
+    history: 'Your chimney was last cleaned',
+    reason_phrase: 'your kitchen chimney usually needs cleaning every 3 to 6 months',
+    chip: 'Kitchen chimney'
+  },
+  'Washing machine service': {
+    title: 'a washing machine service',
+    history: 'Your washing machine was last serviced',
+    reason_phrase: 'your washing machine is usually serviced every 3 to 6 months',
+    chip: 'Washing machine'
+  },
+  'Refrigerator service': {
+    title: 'a refrigerator service',
+    history: 'Your refrigerator was last serviced',
+    reason_phrase: 'your refrigerator is usually serviced every 3 to 6 months',
+    chip: 'Refrigerator'
+  },
+  'Microwave service': {
+    title: 'a microwave service',
+    history: 'Your microwave was last serviced',
+    reason_phrase: 'your microwave is usually serviced about once a year',
+    chip: 'Microwave'
+  },
+  'Sofa or mattress cleaning': {
+    title: 'a sofa or mattress cleaning',
+    history: 'Your sofa or mattress was last cleaned',
+    reason_phrase: 'your sofa or mattress is usually cleaned every 6 to 12 months',
+    chip: 'Sofa and mattress'
+  },
+  'Bathroom cleaning': {
+    title: 'a bathroom cleaning',
+    history: 'Your bathroom was last cleaned',
+    reason_phrase: 'bathroom cleaning is usually due every 1 to 3 months',
+    chip: 'Bathroom'
+  },
+  'Deep cleaning': {
+    title: 'a deep clean',
+    history: 'Your home was last deep cleaned',
+    reason_phrase: 'a home deep clean is usually due every 6 to 12 months',
+    chip: 'Deep cleaning'
+  },
+  'Pest control': {
+    title: 'pest control',
+    history: 'Your home was last treated for pests',
+    reason_phrase: 'pest control is usually due every 3 to 6 months',
+    chip: 'Pest control'
+  },
+  Salon: {
+    title: 'a salon visit',
+    history: 'Your last salon visit was',
+    reason_phrase: 'your own salon bookings follow a regular gap',
+    chip: 'Salon'
+  }
 };
 
+export const DISPLAY_NAMES = Object.fromEntries(
+  Object.entries(SERVICE_COPY).map(([k, v]) => [k, v.chip])
+);
+
+export function getServiceCopy(category) {
+  return (
+    SERVICE_COPY[category] || {
+      title: category || 'a home service',
+      history: 'This service was last completed',
+      reason_phrase: 'this service is due around now',
+      chip: category || 'Home service'
+    }
+  );
+}
+
 export function displayName(category) {
-  return DISPLAY_NAMES[category] || category || '';
+  return getServiceCopy(category).chip;
 }
 
 // Compute 1-based month (1..12) from simulated season, currentDays, and offsetDays
