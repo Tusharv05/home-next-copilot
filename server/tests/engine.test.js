@@ -303,3 +303,16 @@ test('Fix 4d: New scenarios (Bathroom, Deep-clean follow-on, 6-8 week Reminder) 
     assert.equal(res.outcome, 'nudge', `${c.name} must pass all 12 guardrails`);
   }
 });
+
+test('Pre-winter covers Geyser service and never nudges AC service out of season', () => {
+  const s = createInitialState();
+  s.days = 360;
+  s.season = 'winter';
+  s.profile.items = { ac: true, geyser: true };
+  s.profile.ownedDay = { ac: 0, geyser: 0 };
+  s.passports = [{ id: 'p-ac', item: 'ac', name: 'AC service', jobDay: 0, done: [], watch: [], no: [], src: 'sample' }];
+  const hist = buildServiceHistory(s);
+  const elig = getEligibleCandidates(s, hist);
+  assert.ok(elig.some((e) => e.category === 'Geyser service' && e.trigger === 'season'));
+  assert.ok(!elig.some((e) => e.category === 'AC service'), 'AC service must not fire in Pre-winter');
+});

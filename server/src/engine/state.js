@@ -46,8 +46,8 @@ export function createSampleState() {
   s.days = 240;
   s.season = 'summer';
   s.profile.city = 'Pune';
-  s.profile.items = { ac: true, ro: true, bathroom: true, sofa: true };
-  s.profile.ownedDay = { ac: 0, ro: 150, bathroom: 180, sofa: 90 };
+  s.profile.items = { ac: true, geyser: true, ro: true, bathroom: true, sofa: true };
+  s.profile.ownedDay = { ac: 0, geyser: 0, ro: 150, bathroom: 180, sofa: 90 };
   s.profile.acs = 1;
   s.profile.saved = true;
   s.passports = [

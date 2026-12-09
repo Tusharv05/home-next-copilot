@@ -137,7 +137,7 @@ export function runAgentGuardrails({ draft, state, history, eligible }) {
     return { outcome: 'hold', reason: 'No real trigger supported by data', checks, copyFailed: false };
   }
 
-  // 4. Season fits (or real life_event / follow_on / overdue)
+  // 4. Season fits (PRD 9.4: seasonal categories require matching season unless life_event or follow_on)
   const seasonFits =
     !rule ||
     rule.type === 'reactive' ||
@@ -145,8 +145,7 @@ export function runAgentGuardrails({ draft, state, history, eligible }) {
     rule.season_hint === 'none' ||
     rule.season_hint === state.season ||
     trigger === 'life_event' ||
-    trigger === 'follow_on' ||
-    trigger === 'overdue';
+    trigger === 'follow_on';
   if (!addCheck('season_fit', seasonFits, seasonFits ? `Season (${state.season}) fits ${cat}` : `Out of season for ${cat} (needs ${rule?.season_hint})`)) {
     return { outcome: 'hold', reason: 'Out of season', checks, copyFailed: false };
   }

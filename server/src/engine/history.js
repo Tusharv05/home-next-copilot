@@ -349,12 +349,11 @@ export function getEligibleCandidates(state, history = null) {
 
     if (!windowOpen) continue;
 
-    // Season check for seasonal categories (unless life_event or follow_on)
+    // Season check for seasonal categories (FR-4: season MUST fit unless life_event or follow_on)
     if (
       rule.season_hint !== 'any' &&
       trigger !== 'life_event' &&
-      trigger !== 'follow_on' &&
-      trigger !== 'overdue'
+      trigger !== 'follow_on'
     ) {
       if (rule.season_hint !== season) continue;
     }
