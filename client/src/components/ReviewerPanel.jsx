@@ -13,7 +13,7 @@ export function ReviewerPanel({
   const [openTrace, setOpenTrace] = useState(null);
   const [activeScenario, setActiveScenario] = useState('fresh');
 
-  const { state, computed, reference, aiConfigured } = data;
+  const { state, computed, reference, aiConfigured, aiUsage } = data;
   const stats = computed.ledgerStats;
   const agent = state.agent || {};
   const decision = agent.decision;
@@ -224,6 +224,12 @@ export function ReviewerPanel({
                 </button>
               </div>
             </div>
+
+            {aiUsage && (
+              <p className="font-caption text-[11px] text-on-surface-variant tabular-nums">
+                AI calls this hour: {aiUsage.remindersUsed} of {aiUsage.remindersLimit} reminders, {aiUsage.passportsUsed} of {aiUsage.passportsLimit} Passports
+              </p>
+            )}
 
             {/* Inline Live Agent Decision Summary (so reviewer doesn't have to switch tabs) */}
             <div className="border-t border-outline pt-md flex flex-col gap-xs">

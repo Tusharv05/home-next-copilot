@@ -230,6 +230,17 @@ CREATE TABLE IF NOT EXISTS prototype_session (
 
 CREATE INDEX IF NOT EXISTS idx_prototype_session_updated_at ON prototype_session (updated_at);
 
+-- 7. 24-hour per-session cache for agent reminder copy (avoids repeat Gemini calls on scenario switches)
+CREATE TABLE IF NOT EXISTS agent_copy_cache (
+  cache_key TEXT PRIMARY KEY,
+  session_key TEXT NOT NULL,
+  result_json JSONB NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_agent_copy_cache_session ON agent_copy_cache (session_key);
+CREATE INDEX IF NOT EXISTS idx_agent_copy_cache_expires ON agent_copy_cache (expires_at);
+
 -- Seed reference data
 INSERT INTO season_context (season, start_month, end_month, city_region) VALUES
   ('summer', 3, 5, 'IN'),

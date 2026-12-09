@@ -8,11 +8,14 @@ import { createInitialState } from '../engine/state.js';
 const { Pool } = pg;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LOCAL_FALLBACK_FILE = path.join(__dirname, '../../.local-state.json');
+const LOCAL_CACHE_FILE = path.join(__dirname, '../../.local-cache.json');
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
 let pool = null;
 let dbMode = 'local_fallback';
 let dbError = null;
 let categoryMap = {};
+let cacheTableEnsured = false;
 let lastCleanupAt = 0;
 const CLEANUP_INTERVAL_MS = 10 * 60 * 1000; // Run 7-day expiry cleanup at most once every 10 minutes
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -32,6 +35,7 @@ async function cleanupExpiredSessions() {
     try {
       await pool.query(`DELETE FROM prototype_session WHERE updated_at < now() - interval '7 days'`);
       await pool.query(`DELETE FROM customer WHERE created_at < now() - interval '7 days' AND external_key NOT IN (SELECT session_key FROM prototype_session)`);
+      await pool.query(`DELETE FROM agent_copy_cache WHERE expires_at < now()`);
     } catch (err) {
       console.error('[DB] Session cleanup failed:', err.message);
     }
@@ -279,6 +283,117 @@ export async function recordPassportInPostgres(sessionKey, passportObj) {
   } catch (err) {
     console.error('[DB] Failed to record relational passport in Neon:', err.message);
   }
+}
+
+function readLocalCache() {
+  try {
+    if (fs.existsSync(LOCAL_CACHE_FILE)) {
+      return JSON.parse(fs.readFileSync(LOCAL_CACHE_FILE, 'utf8'));
+    }
+  } catch {
+    // ignore
+  }
+  return {};
+}
+
+function writeLocalCache(cache) {
+  try {
+    fs.writeFileSync(LOCAL_CACHE_FILE, JSON.stringify(cache, null, 2), 'utf8');
+  } catch {
+    // ignore
+  }
+}
+
+async function ensureCacheTable() {
+  if (cacheTableEnsured || !pool || dbMode !== 'neon_postgres') return;
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS agent_copy_cache (
+        cache_key TEXT PRIMARY KEY,
+        session_key TEXT NOT NULL,
+        result_json JSONB NOT NULL,
+        expires_at TIMESTAMPTZ NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_agent_copy_cache_session ON agent_copy_cache (session_key);
+    `);
+    cacheTableEnsured = true;
+  } catch {
+    // ignore
+  }
+}
+
+export async function getCachedAgentResult(cacheKey) {
+  if (pool && dbMode === 'neon_postgres') {
+    try {
+      await ensureCacheTable();
+      const res = await pool.query(
+        'SELECT result_json FROM agent_copy_cache WHERE cache_key = $1 AND expires_at > now()',
+        [cacheKey]
+      );
+      if (res.rows.length > 0 && res.rows[0].result_json) {
+        return res.rows[0].result_json;
+      }
+      return null;
+    } catch (err) {
+      console.error('[DB] Cache read failed:', err.message);
+    }
+  }
+
+  const cache = readLocalCache();
+  const entry = cache[cacheKey];
+  if (entry && entry.expiresAt > Date.now()) {
+    return entry.result;
+  }
+  return null;
+}
+
+export async function setCachedAgentResult(cacheKey, sessionId, result) {
+  if (pool && dbMode === 'neon_postgres') {
+    try {
+      await ensureCacheTable();
+      await pool.query(
+        `INSERT INTO agent_copy_cache (cache_key, session_key, result_json, expires_at)
+         VALUES ($1, $2, $3::jsonb, now() + interval '24 hours')
+         ON CONFLICT (cache_key) DO UPDATE SET
+           result_json = EXCLUDED.result_json,
+           expires_at = EXCLUDED.expires_at`,
+        [cacheKey, sessionId, JSON.stringify(result)]
+      );
+      return;
+    } catch (err) {
+      console.error('[DB] Cache write failed:', err.message);
+    }
+  }
+
+  const cache = readLocalCache();
+  cache[cacheKey] = {
+    sessionId,
+    result,
+    expiresAt: Date.now() + CACHE_TTL_MS
+  };
+  writeLocalCache(cache);
+}
+
+export async function clearSessionAgentCache(sessionId) {
+  if (pool && dbMode === 'neon_postgres') {
+    try {
+      await ensureCacheTable();
+      await pool.query('DELETE FROM agent_copy_cache WHERE session_key = $1', [sessionId]);
+      return;
+    } catch (err) {
+      console.error('[DB] Cache clear failed:', err.message);
+    }
+  }
+
+  const cache = readLocalCache();
+  let changed = false;
+  for (const [k, v] of Object.entries(cache)) {
+    if (v?.sessionId === sessionId || k.startsWith(`${sessionId}:`)) {
+      delete cache[k];
+      changed = true;
+    }
+  }
+  if (changed) writeLocalCache(cache);
 }
 
 export async function recordAgentRunInPostgres(sessionKey, triggerName, agentResult, durationMs = 0) {
