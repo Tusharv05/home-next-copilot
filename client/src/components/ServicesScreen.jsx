@@ -90,7 +90,16 @@ export function ServicesScreen({
     }));
   };
 
-  /* STEP 4: BOOKING CONFIRMED — exact match to booking_confirmed/code.html */
+  const demoBanner = (
+    <div
+      role="note"
+      className="bg-warning-container border-b border-outline px-lg py-sm font-caption text-[12px] leading-[16px] font-medium text-on-surface shrink-0"
+    >
+      Demo only: no booking is made and no professional is contacted.
+    </div>
+  );
+
+  /* STEP 4: DEMO CONFIRMATION */
   if (step === 'confirmed') {
     return (
       <div className="flex flex-col flex-1">
@@ -106,7 +115,9 @@ export function ServicesScreen({
           <h1 className="font-title text-title-lg text-on-surface">Confirmation</h1>
         </header>
 
-        <main className="px-lg pt-2xl pb-xl flex flex-col gap-xl">
+        {demoBanner}
+
+        <main className="px-lg pt-xl pb-xl flex flex-col gap-xl">
           <section className="flex flex-col items-center text-center gap-md">
             <div className="w-20 h-20 rounded-full bg-primary-container flex items-center justify-center">
               <div className="w-14 h-14 rounded-full bg-primary text-on-primary flex items-center justify-center">
@@ -115,8 +126,11 @@ export function ServicesScreen({
             </div>
 
             <div className="flex flex-col gap-xs">
-              <h1 className="font-title text-title-lg font-bold text-on-surface">Booking confirmed</h1>
-              <p className="font-body text-body-md text-on-surface-variant tabular-nums">
+              <h1 className="font-title text-title-lg font-bold text-on-surface">Demo confirmation</h1>
+              <p className="font-body text-body-md text-on-surface-variant">
+                Nothing was booked. In the real app this step would use the existing Urban Company booking flow.
+              </p>
+              <p className="font-caption text-caption text-on-surface-variant tabular-nums">
                 {selectedDate.label} at {selectedTime}, Kesnand Rd
               </p>
             </div>
@@ -132,20 +146,24 @@ export function ServicesScreen({
                   <div className="w-8 h-8 rounded-full bg-surface-page border border-outline text-primary flex items-center justify-center shrink-0">
                     <span className="material-symbols-outlined text-[18px]">engineering</span>
                   </div>
-                  <p className="font-body text-body-md text-on-surface pt-xs">A professional is assigned</p>
+                  <p className="font-body text-body-md text-on-surface pt-xs">
+                    In the real app, a professional would be assigned
+                  </p>
                 </li>
                 <li className="flex items-start gap-md">
                   <div className="w-8 h-8 rounded-full bg-surface-page border border-outline text-primary flex items-center justify-center shrink-0">
                     <span className="material-symbols-outlined text-[18px]">notifications_active</span>
                   </div>
-                  <p className="font-body text-body-md text-on-surface pt-xs">You get a reminder</p>
+                  <p className="font-body text-body-md text-on-surface pt-xs">
+                    In the real app, you would get a reminder
+                  </p>
                 </li>
                 <li className="flex items-start gap-md">
                   <div className="w-8 h-8 rounded-full bg-surface-page border border-outline text-primary flex items-center justify-center shrink-0">
                     <span className="material-symbols-outlined text-[18px]">verified_user</span>
                   </div>
                   <p className="font-body text-body-md text-on-surface">
-                    After the service we create your Home Passport from your receipt
+                    In the real app, after the service we create your Home Passport from your receipt
                   </p>
                 </li>
               </ol>
@@ -195,6 +213,8 @@ export function ServicesScreen({
           </button>
           <h1 className="font-title text-title-lg text-on-surface">Select slot</h1>
         </header>
+
+        {demoBanner}
 
         <main className="px-lg py-lg flex flex-col gap-lg pb-24">
           <div className="min-h-[44px] flex items-center justify-between gap-sm">
@@ -282,7 +302,7 @@ export function ServicesScreen({
             }}
             className="w-full min-h-[48px] bg-primary text-on-primary rounded-md font-label text-label-lg"
           >
-            Confirm slot · ₹ {totalPrice}
+            Confirm (demo)
           </button>
         </main>
       </div>
@@ -304,6 +324,8 @@ export function ServicesScreen({
           </button>
           <h1 className="font-title text-title-lg text-on-surface">Summary</h1>
         </header>
+
+        {demoBanner}
 
         <main className="px-lg py-lg flex flex-col gap-xl pb-24">
           <section className="flex flex-col gap-md">
@@ -384,7 +406,7 @@ export function ServicesScreen({
             onClick={() => setStep('slot')}
             className="w-full min-h-[48px] bg-primary text-on-primary rounded-md font-label text-label-lg disabled:opacity-50"
           >
-            Select slot · ₹ {totalPrice}
+            Select slot (demo)
           </button>
         </main>
       </div>

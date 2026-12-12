@@ -202,7 +202,7 @@ export default function App() {
               onConfirmBooking={async (cat) => {
                 await withAction(
                   () => api.nudgeFeedback({ action: 'booked', category: cat }),
-                  `Booked ${cat}. Baseline updated.`
+                  `Demo: ${cat} marked as booked in this prototype. Baseline updated.`
                 );
               }}
             />

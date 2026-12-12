@@ -436,7 +436,7 @@ export function ReviewerPanel({
               The story behind Home Next
             </h2>
             <p className="font-body text-body-md text-on-surface-variant">
-              Young working professionals (23–27) and students in rented homes book only a few home services a year, then forget what was covered or when the next service is due. Most apps rely on noisy discount coupons that users mute.
+              Young working professionals and students living in rented homes in Tier 1 and Tier 2 cities book only a few home services a year, then forget what was covered or when the next service is due. Most apps rely on noisy discount coupons that users mute.
             </p>
             <p className="font-body text-body-md text-on-surface-variant">
               <strong>Home Next</strong> takes a calmer, customer-side approach: it builds a readable record from your own receipts and nudges only when a real maintenance trigger applies—designed to lift <strong>90-day repeat bookings</strong> without cutting prices or asking technicians to write notes.
