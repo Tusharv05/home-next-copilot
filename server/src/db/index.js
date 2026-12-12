@@ -20,6 +20,65 @@ let lastCleanupAt = 0;
 const CLEANUP_INTERVAL_MS = 10 * 60 * 1000; // Run 7-day expiry cleanup at most once every 10 minutes
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
+// In-memory read-through / write-through caches (bounded) to avoid repeated Neon round-trips
+const SESSION_MEM_TTL_MS = 5 * 60 * 1000;
+const MAX_SESSION_CACHE = 200;
+const MAX_AGENT_CACHE = 500;
+const sessionStateCache = new Map(); // sessionId -> { state, cachedAt }
+const agentCopyMemCache = new Map(); // cacheKey -> { result, expiresAt, sessionId }
+const customerIdCache = new Map(); // sessionId -> { customerId, city }
+const categoryIdCache = new Map(); // categoryName -> categoryId
+
+function cloneState(obj) {
+  return structuredClone(obj);
+}
+
+function setBounded(map, key, value, maxSize) {
+  if (map.has(key)) map.delete(key);
+  map.set(key, value);
+  if (map.size > maxSize) {
+    const oldestKey = map.keys().next().value;
+    map.delete(oldestKey);
+  }
+}
+
+async function getCategoryId(name) {
+  if (!name || !pool || dbMode !== 'neon_postgres') return null;
+  if (categoryIdCache.has(name)) return categoryIdCache.get(name);
+  const res = await pool.query('SELECT category_id FROM service_category WHERE name = $1', [name]);
+  if (!res.rows.length) return null;
+  const id = res.rows[0].category_id;
+  categoryIdCache.set(name, id);
+  return id;
+}
+
+async function ensureCustomerId(sessionId, city = 'Pune') {
+  const cached = customerIdCache.get(sessionId);
+  if (cached && cached.city === city) {
+    return cached.customerId;
+  }
+  const custRes = await pool.query(
+    `INSERT INTO customer (external_key, name, city, segment)
+     VALUES ($1, 'Aarav', $2, 'working_professional')
+     ON CONFLICT (external_key) DO UPDATE SET city = EXCLUDED.city
+     RETURNING customer_id`,
+    [sessionId, city]
+  );
+  const customerId = custRes.rows[0].customer_id;
+  setBounded(customerIdCache, sessionId, { customerId, city }, MAX_SESSION_CACHE);
+  return customerId;
+}
+
+async function lookupCustomerId(sessionId) {
+  const cached = customerIdCache.get(sessionId);
+  if (cached) return cached.customerId;
+  const cust = await pool.query('SELECT customer_id, city FROM customer WHERE external_key = $1', [sessionId]);
+  if (!cust.rows.length) return null;
+  const { customer_id: customerId, city } = cust.rows[0];
+  setBounded(customerIdCache, sessionId, { customerId, city: city || 'Pune' }, MAX_SESSION_CACHE);
+  return customerId;
+}
+
 export const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function isValidSessionId(id) {
@@ -124,14 +183,30 @@ export async function loadSessionState(sessionId) {
   if (!isValidSessionId(sessionId)) {
     throw new Error('Invalid session_id');
   }
+
+  const memHit = sessionStateCache.get(sessionId);
+  if (memHit && Date.now() - memHit.cachedAt < SESSION_MEM_TTL_MS) {
+    return cloneState(memHit.state);
+  }
+
   if (pool && dbMode === 'neon_postgres') {
     try {
       const res = await pool.query(
-        'SELECT state_json FROM prototype_session WHERE session_key = $1',
+        'SELECT state_json, customer_id FROM prototype_session WHERE session_key = $1',
         [sessionId]
       );
       if (res.rows.length > 0 && res.rows[0].state_json) {
-        return res.rows[0].state_json;
+        const loaded = res.rows[0].state_json;
+        if (res.rows[0].customer_id && !customerIdCache.has(sessionId)) {
+          setBounded(
+            customerIdCache,
+            sessionId,
+            { customerId: res.rows[0].customer_id, city: loaded.profile?.city || 'Pune' },
+            MAX_SESSION_CACHE
+          );
+        }
+        setBounded(sessionStateCache, sessionId, { state: cloneState(loaded), cachedAt: Date.now() }, MAX_SESSION_CACHE);
+        return loaded;
       }
       const initial = createInitialState();
       await saveSessionState(sessionId, initial);
@@ -147,6 +222,7 @@ export async function loadSessionState(sessionId) {
     writeLocalStore(store);
   }
   const { __updatedAt, ...clean } = store[sessionId];
+  setBounded(sessionStateCache, sessionId, { state: cloneState(clean), cachedAt: Date.now() }, MAX_SESSION_CACHE);
   return clean;
 }
 
@@ -154,60 +230,53 @@ export async function saveSessionState(sessionId, state) {
   if (!isValidSessionId(sessionId)) {
     throw new Error('Invalid session_id');
   }
+  // Update in-memory session cache immediately (write-through)
+  setBounded(sessionStateCache, sessionId, { state: cloneState(state), cachedAt: Date.now() }, MAX_SESSION_CACHE);
+
   // Fire-and-forget throttled 7-day cleanup
   cleanupExpiredSessions().catch(() => {});
 
   if (pool && dbMode === 'neon_postgres') {
     try {
-      // Ensure customer exists for this session_id
-      const custRes = await pool.query(
-        `INSERT INTO customer (external_key, name, city, segment)
-         VALUES ($1, 'Aarav', $2, 'working_professional')
-         ON CONFLICT (external_key) DO UPDATE SET city = EXCLUDED.city
-         RETURNING customer_id`,
-        [sessionId, state.profile?.city || 'Pune']
-      );
-      const customerId = custRes.rows[0].customer_id;
+      const customerId = await ensureCustomerId(sessionId, state.profile?.city || 'Pune');
 
-      // Sync home_profile
-      await pool.query(
-        `INSERT INTO home_profile (customer_id, num_acs, pets, children, allergies, deep_overdue, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6, now())
-         ON CONFLICT (customer_id) DO UPDATE SET
-           num_acs = EXCLUDED.num_acs,
-           pets = EXCLUDED.pets,
-           children = EXCLUDED.children,
-           allergies = EXCLUDED.allergies,
-           deep_overdue = EXCLUDED.deep_overdue,
-           updated_at = now()`,
-        [
-          customerId,
-          Number(state.profile?.acs || 1),
-          Boolean(state.profile?.pets),
-          Boolean(state.profile?.kids),
-          Boolean(state.profile?.allergy),
-          Boolean(state.profile?.deepOverdue)
-        ]
-      );
-
-      // Sync experiment_assignment (holdout switch)
-      await pool.query(
-        `INSERT INTO experiment_assignment (customer_id, experiment, arm)
-         VALUES ($1, 'home_next_v1_2', $2)
-         ON CONFLICT (customer_id) DO UPDATE SET arm = EXCLUDED.arm`,
-        [customerId, state.holdout ? 'holdout' : 'treatment']
-      );
-
-      // Save full session state snapshot keyed by session_id
-      await pool.query(
-        `INSERT INTO prototype_session (session_key, customer_id, state_json, updated_at)
-         VALUES ($1, $2, $3::jsonb, now())
-         ON CONFLICT (session_key) DO UPDATE SET
-           customer_id = EXCLUDED.customer_id,
-           state_json = EXCLUDED.state_json,
-           updated_at = now()`,
-        [sessionId, customerId, JSON.stringify(state)]
-      );
+      // Run profile, holdout assignment, and session snapshot upserts in parallel (1 round-trip instead of 3)
+      await Promise.all([
+        pool.query(
+          `INSERT INTO home_profile (customer_id, num_acs, pets, children, allergies, deep_overdue, updated_at)
+           VALUES ($1, $2, $3, $4, $5, $6, now())
+           ON CONFLICT (customer_id) DO UPDATE SET
+             num_acs = EXCLUDED.num_acs,
+             pets = EXCLUDED.pets,
+             children = EXCLUDED.children,
+             allergies = EXCLUDED.allergies,
+             deep_overdue = EXCLUDED.deep_overdue,
+             updated_at = now()`,
+          [
+            customerId,
+            Number(state.profile?.acs || 1),
+            Boolean(state.profile?.pets),
+            Boolean(state.profile?.kids),
+            Boolean(state.profile?.allergy),
+            Boolean(state.profile?.deepOverdue)
+          ]
+        ),
+        pool.query(
+          `INSERT INTO experiment_assignment (customer_id, experiment, arm)
+           VALUES ($1, 'home_next_v1_2', $2)
+           ON CONFLICT (customer_id) DO UPDATE SET arm = EXCLUDED.arm`,
+          [customerId, state.holdout ? 'holdout' : 'treatment']
+        ),
+        pool.query(
+          `INSERT INTO prototype_session (session_key, customer_id, state_json, updated_at)
+           VALUES ($1, $2, $3::jsonb, now())
+           ON CONFLICT (session_key) DO UPDATE SET
+             customer_id = EXCLUDED.customer_id,
+             state_json = EXCLUDED.state_json,
+             updated_at = now()`,
+          [sessionId, customerId, JSON.stringify(state)]
+        )
+      ]);
       return;
     } catch (err) {
       console.error('[DB] Failed to save session to Neon:', err.message);
@@ -222,13 +291,11 @@ export async function saveSessionState(sessionId, state) {
 export async function recordPassportInPostgres(sessionKey, passportObj) {
   if (!pool || dbMode !== 'neon_postgres') return;
   try {
-    const cust = await pool.query('SELECT customer_id FROM customer WHERE external_key = $1', [sessionKey]);
-    if (!cust.rows.length) return;
-    const customerId = cust.rows[0].customer_id;
-
-    const cat = await pool.query('SELECT category_id FROM service_category WHERE name = $1', [passportObj.name]);
-    if (!cat.rows.length) return;
-    const categoryId = cat.rows[0].category_id;
+    const [customerId, categoryId] = await Promise.all([
+      ensureCustomerId(sessionKey),
+      getCategoryId(passportObj.name)
+    ]);
+    if (!customerId || !categoryId) return;
 
     const bRes = await pool.query(
       `INSERT INTO booking (customer_id, category_id, package_name) VALUES ($1, $2, 'Standard') RETURNING booking_id`,
@@ -236,48 +303,55 @@ export async function recordPassportInPostgres(sessionKey, passportObj) {
     );
     const bookingId = bRes.rows[0].booking_id;
 
-    if (passportObj.receipt) {
-      await pool.query(
-        `INSERT INTO receipt (booking_id, line_text) VALUES ($1, $2) ON CONFLICT (booking_id) DO NOTHING`,
-        [bookingId, passportObj.receipt]
-      );
-    }
-    if (passportObj.note) {
-      await pool.query(
-        `INSERT INTO booking_note (booking_id, text, input_mode) VALUES ($1, $2, $3) ON CONFLICT (booking_id) DO NOTHING`,
-        [bookingId, passportObj.note.slice(0, 200), passportObj.inputMode || 'typed']
-      );
-    }
-
     const dbPassportSrc = passportObj.src === 'gemini' || passportObj.src === 'ai'
       ? 'ai'
       : passportObj.src === 'sample'
         ? 'sample'
         : 'template';
 
-    const pRes = await pool.query(
-      `INSERT INTO passport (booking_id, next_due_text, source, model_version)
-       VALUES ($1, $2, $3, $4) RETURNING passport_id`,
-      [bookingId, passportObj.nextDueText || 'Around next season', dbPassportSrc, passportObj.modelVersion || null]
-    );
+    const bookingWrites = [
+      pool.query(
+        `INSERT INTO passport (booking_id, next_due_text, source, model_version)
+         VALUES ($1, $2, $3, $4) RETURNING passport_id`,
+        [bookingId, passportObj.nextDueText || 'Around next season', dbPassportSrc, passportObj.modelVersion || null]
+      )
+    ];
+    if (passportObj.receipt) {
+      bookingWrites.push(
+        pool.query(
+          `INSERT INTO receipt (booking_id, line_text) VALUES ($1, $2) ON CONFLICT (booking_id) DO NOTHING`,
+          [bookingId, passportObj.receipt]
+        )
+      );
+    }
+    if (passportObj.note) {
+      bookingWrites.push(
+        pool.query(
+          `INSERT INTO booking_note (booking_id, text, input_mode) VALUES ($1, $2, $3) ON CONFLICT (booking_id) DO NOTHING`,
+          [bookingId, passportObj.note.slice(0, 200), passportObj.inputMode || 'typed']
+        )
+      );
+    }
+
+    const [pRes] = await Promise.all(bookingWrites);
     const passportId = pRes.rows[0].passport_id;
 
-    for (const item of passportObj.done || []) {
+    // Batch all passport_item rows into a single INSERT query
+    const itemRows = [
+      ...(passportObj.done || []).map((text) => ['covered', text.slice(0, 90)]),
+      ...(passportObj.watch || []).map((text) => ['watch', text.slice(0, 90)]),
+      ...(passportObj.no || []).map((text) => ['not_included', text.slice(0, 90)])
+    ];
+    if (itemRows.length > 0) {
+      const values = [];
+      const placeholders = itemRows.map(([section, text], i) => {
+        const base = i * 3;
+        values.push(passportId, section, text);
+        return `($${base + 1}, $${base + 2}, $${base + 3}, 'checklist')`;
+      });
       await pool.query(
-        `INSERT INTO passport_item (passport_id, section, text, grounded_in) VALUES ($1, 'covered', $2, 'checklist')`,
-        [passportId, item.slice(0, 90)]
-      );
-    }
-    for (const item of passportObj.watch || []) {
-      await pool.query(
-        `INSERT INTO passport_item (passport_id, section, text, grounded_in) VALUES ($1, 'watch', $2, 'checklist')`,
-        [passportId, item.slice(0, 90)]
-      );
-    }
-    for (const item of passportObj.no || []) {
-      await pool.query(
-        `INSERT INTO passport_item (passport_id, section, text, grounded_in) VALUES ($1, 'not_included', $2, 'checklist')`,
-        [passportId, item.slice(0, 90)]
+        `INSERT INTO passport_item (passport_id, section, text, grounded_in) VALUES ${placeholders.join(', ')}`,
+        values
       );
     }
   } catch (err) {
@@ -323,15 +397,30 @@ async function ensureCacheTable() {
 }
 
 export async function getCachedAgentResult(cacheKey) {
+  const mem = agentCopyMemCache.get(cacheKey);
+  if (mem) {
+    if (mem.expiresAt > Date.now()) {
+      return cloneState(mem.result);
+    }
+    agentCopyMemCache.delete(cacheKey);
+  }
+
   if (pool && dbMode === 'neon_postgres') {
     try {
       await ensureCacheTable();
       const res = await pool.query(
-        'SELECT result_json FROM agent_copy_cache WHERE cache_key = $1 AND expires_at > now()',
+        'SELECT result_json, session_key FROM agent_copy_cache WHERE cache_key = $1 AND expires_at > now()',
         [cacheKey]
       );
       if (res.rows.length > 0 && res.rows[0].result_json) {
-        return res.rows[0].result_json;
+        const result = res.rows[0].result_json;
+        setBounded(
+          agentCopyMemCache,
+          cacheKey,
+          { result: cloneState(result), sessionId: res.rows[0].session_key, expiresAt: Date.now() + CACHE_TTL_MS },
+          MAX_AGENT_CACHE
+        );
+        return result;
       }
       return null;
     } catch (err) {
@@ -342,12 +431,25 @@ export async function getCachedAgentResult(cacheKey) {
   const cache = readLocalCache();
   const entry = cache[cacheKey];
   if (entry && entry.expiresAt > Date.now()) {
+    setBounded(
+      agentCopyMemCache,
+      cacheKey,
+      { result: cloneState(entry.result), sessionId: entry.sessionId, expiresAt: entry.expiresAt },
+      MAX_AGENT_CACHE
+    );
     return entry.result;
   }
   return null;
 }
 
 export async function setCachedAgentResult(cacheKey, sessionId, result) {
+  setBounded(
+    agentCopyMemCache,
+    cacheKey,
+    { result: cloneState(result), sessionId, expiresAt: Date.now() + CACHE_TTL_MS },
+    MAX_AGENT_CACHE
+  );
+
   if (pool && dbMode === 'neon_postgres') {
     try {
       await ensureCacheTable();
@@ -375,6 +477,12 @@ export async function setCachedAgentResult(cacheKey, sessionId, result) {
 }
 
 export async function clearSessionAgentCache(sessionId) {
+  for (const [k, v] of agentCopyMemCache.entries()) {
+    if (v?.sessionId === sessionId || k.startsWith(`${sessionId}:`)) {
+      agentCopyMemCache.delete(k);
+    }
+  }
+
   if (pool && dbMode === 'neon_postgres') {
     try {
       await ensureCacheTable();
@@ -399,9 +507,12 @@ export async function clearSessionAgentCache(sessionId) {
 export async function recordAgentRunInPostgres(sessionKey, triggerName, agentResult, durationMs = 0) {
   if (!pool || dbMode !== 'neon_postgres') return;
   try {
-    const cust = await pool.query('SELECT customer_id FROM customer WHERE external_key = $1', [sessionKey]);
-    if (!cust.rows.length) return;
-    const customerId = cust.rows[0].customer_id;
+    const needsCategory = agentResult.decision?.action === 'nudge' && agentResult.decision?.category;
+    const [customerId, categoryId] = await Promise.all([
+      ensureCustomerId(sessionKey),
+      needsCategory ? getCategoryId(agentResult.decision.category) : Promise.resolve(null)
+    ]);
+    if (!customerId) return;
 
     const decisionAction = agentResult.decision?.action === 'nudge' ? 'nudge' : 'hold';
     const srcMap = {
@@ -421,34 +532,52 @@ export async function recordAgentRunInPostgres(sessionKey, triggerName, agentRes
     );
     const runId = runRes.rows[0].run_id;
 
-    let seq = 1;
-    for (const t of agentResult.trace || []) {
-      await pool.query(
-        `INSERT INTO tool_call (run_id, tool_name, arguments, result, seq) VALUES ($1, $2, $3::jsonb, $4::jsonb, $5)`,
-        [runId, t.tool, JSON.stringify(t.args || {}), JSON.stringify(t.result || {}), seq++]
+    // Batch tool_call, guardrail_check, and nudge/would_have_sent writes in parallel (1 round-trip instead of ~18)
+    const auditWrites = [];
+
+    const traces = agentResult.trace || [];
+    if (traces.length > 0) {
+      const values = [];
+      const placeholders = traces.map((t, i) => {
+        const base = i * 5;
+        values.push(runId, t.tool, JSON.stringify(t.args || {}), JSON.stringify(t.result || {}), i + 1);
+        return `($${base + 1}, $${base + 2}, $${base + 3}::jsonb, $${base + 4}::jsonb, $${base + 5})`;
+      });
+      auditWrites.push(
+        pool.query(
+          `INSERT INTO tool_call (run_id, tool_name, arguments, result, seq) VALUES ${placeholders.join(', ')}`,
+          values
+        )
       );
     }
 
-    for (const c of agentResult.checks || []) {
-      await pool.query(
-        `INSERT INTO guardrail_check (run_id, check_name, passed, detail) VALUES ($1, $2, $3, $4)`,
-        [runId, c.name, Boolean(c.passed), c.detail || '']
+    const checks = agentResult.checks || [];
+    if (checks.length > 0) {
+      const values = [];
+      const placeholders = checks.map((c, i) => {
+        const base = i * 4;
+        values.push(runId, c.name, Boolean(c.passed), c.detail || '');
+        return `($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4})`;
+      });
+      auditWrites.push(
+        pool.query(
+          `INSERT INTO guardrail_check (run_id, check_name, passed, detail) VALUES ${placeholders.join(', ')}`,
+          values
+        )
       );
     }
 
-    if (agentResult.decision?.action === 'nudge' && agentResult.decision?.category) {
-      const cat = await pool.query('SELECT category_id FROM service_category WHERE name = $1', [
-        agentResult.decision.category
-      ]);
-      if (cat.rows.length) {
-        const categoryId = cat.rows[0].category_id;
-        if (agentResult.holdoutLogged) {
-          await pool.query(
+    if (needsCategory && categoryId) {
+      if (agentResult.holdoutLogged) {
+        auditWrites.push(
+          pool.query(
             `INSERT INTO would_have_sent (run_id, customer_id, category_id, trigger_type) VALUES ($1, $2, $3, $4)`,
             [runId, customerId, categoryId, agentResult.decision.trigger || 'interval']
-          );
-        } else {
-          await pool.query(
+          )
+        );
+      } else {
+        auditWrites.push(
+          pool.query(
             `INSERT INTO nudge (run_id, customer_id, category_id, title, body, copy_source, track, trigger_type, trigger_reason)
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
             [
@@ -462,9 +591,13 @@ export async function recordAgentRunInPostgres(sessionKey, triggerName, agentRes
               agentResult.decision.trigger || 'interval',
               agentResult.decision.reason || ''
             ]
-          );
-        }
+          )
+        );
       }
+    }
+
+    if (auditWrites.length > 0) {
+      await Promise.all(auditWrites);
     }
   } catch (err) {
     console.error('[DB] Failed to record relational agent run in Neon:', err.message);

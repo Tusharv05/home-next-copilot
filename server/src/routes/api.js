@@ -212,6 +212,7 @@ async function executeAndCommitAgent(req, sessionKey, state, triggerName, { forc
     }
   }
 
+  let shouldWriteCache = false;
   if (!result) {
     let runForceFallback = forceFallback;
     let runFallbackReason = fallbackReasonOverride;
@@ -233,7 +234,7 @@ async function executeAndCommitAgent(req, sessionKey, state, triggerName, { forc
 
     // Cache successful Gemini decisions for 24 hours per session
     if (cacheKey && (result.src === 'gemini' || result.src === 'gemini_regenerated')) {
-      await setCachedAgentResult(cacheKey, sessionKey, result);
+      shouldWriteCache = true;
     }
   }
 
@@ -274,10 +275,14 @@ async function executeAndCommitAgent(req, sessionKey, state, triggerName, { forc
     }
   }
 
-  await saveSessionState(sessionKey, state);
-  if (!cacheHit) {
-    await recordAgentRunInPostgres(sessionKey, triggerName, result, result.durationMs);
+  const dbWrites = [saveSessionState(sessionKey, state)];
+  if (shouldWriteCache && cacheKey) {
+    dbWrites.push(setCachedAgentResult(cacheKey, sessionKey, result));
   }
+  if (!cacheHit) {
+    dbWrites.push(recordAgentRunInPostgres(sessionKey, triggerName, result, result.durationMs));
+  }
+  await Promise.all(dbWrites);
   return { state, rateBlocked, cacheHit };
 }
 
@@ -354,11 +359,13 @@ apiRouter.post('/passports', async (req, res) => {
       }
     }
 
-    await recordPassportInPostgres(key, passport);
-    await executeAndCommitAgent(req, key, state, 'passport_created', {
-      forceFallback: !rate.allowed,
-      fallbackReasonOverride: rate.allowed ? null : rate.reason
-    });
+    await Promise.all([
+      recordPassportInPostgres(key, passport),
+      executeAndCommitAgent(req, key, state, 'passport_created', {
+        forceFallback: !rate.allowed,
+        fallbackReasonOverride: rate.allowed ? null : rate.reason
+      })
+    ]);
 
     const payload = {
       ...buildClientPayload(state, key),
