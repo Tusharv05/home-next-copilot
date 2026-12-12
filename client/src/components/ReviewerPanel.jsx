@@ -414,33 +414,6 @@ export function ReviewerPanel({
             </div>
           </section>
 
-          {/* 3. Three Hypotheses */}
-          <section className="bg-surface border border-outline rounded-md p-lg flex flex-col gap-sm">
-            <h3 className="font-title text-title-sm font-bold text-on-surface">
-              Three hypotheses tested via Holdout
-            </h3>
-            <div className="flex flex-col gap-sm font-body text-body-md">
-              <div className="p-sm bg-surface-page rounded-sm border border-outline">
-                <p className="font-semibold text-on-surface">H1 · Top-of-mind timing</p>
-                <p className="font-caption text-on-surface-variant">
-                  A rare, trigger-backed Home card and SMS brings the app to mind right when a real need arises.
-                </p>
-              </div>
-              <div className="p-sm bg-surface-page rounded-sm border border-outline">
-                <p className="font-semibold text-on-surface">H2 · Clear next step</p>
-                <p className="font-caption text-on-surface-variant">
-                  Names one specific service and plain timing (a month or season)—never raw day counts.
-                </p>
-              </div>
-              <div className="p-sm bg-surface-page rounded-sm border border-outline">
-                <p className="font-semibold text-on-surface">H3 · Last-job memory</p>
-                <p className="font-caption text-on-surface-variant">
-                  The AI Home Passport turns a plain receipt line + optional note into a readable record.
-                </p>
-              </div>
-            </div>
-          </section>
-
           {/* 4. Non-negotiable Guardrails */}
           <section className="bg-surface border border-outline rounded-md p-lg flex flex-col gap-sm">
             <h3 className="font-title text-title-sm font-bold text-on-surface">
