@@ -63,11 +63,10 @@ export function ReviewerPanel({
                 setActiveTab(tab.id);
                 if (tab.id === 'checked' && onOpenCheckedTab) onOpenCheckedTab();
               }}
-              className={`pb-md text-[14px] font-medium border-b-2 -mb-[1px] transition-colors ${
-                active
-                  ? 'border-primary text-on-surface font-semibold'
-                  : 'border-transparent text-on-surface-variant hover:text-on-surface'
-              }`}
+              className={`pb-md text-[14px] font-medium border-b-2 -mb-[1px] transition-colors ${active
+                ? 'border-primary text-on-surface font-semibold'
+                : 'border-transparent text-on-surface-variant hover:text-on-surface'
+                }`}
             >
               {tab.label}
             </button>
@@ -80,11 +79,10 @@ export function ReviewerPanel({
         <div className="flex flex-col gap-lg">
           {/* Calm Status Strip */}
           <div
-            className={`rounded-md px-lg py-md border text-[13px] leading-[19px] ${
-              aiConfigured
-                ? 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1E40AF]'
-                : 'bg-warning-container/80 border-[#F59E0B]/30 text-[#92400E]'
-            }`}
+            className={`rounded-md px-lg py-md border text-[13px] leading-[19px] ${aiConfigured
+              ? 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1E40AF]'
+              : 'bg-warning-container/80 border-[#F59E0B]/30 text-[#92400E]'
+              }`}
           >
             <span>
               <strong>AI:</strong>{' '}
@@ -161,11 +159,10 @@ export function ReviewerPanel({
                   type="button"
                   disabled={busy}
                   onClick={() => handleScenario(sc.key, sc.payload)}
-                  className={`min-h-[36px] px-md rounded-full font-caption text-caption-medium border transition-colors ${
-                    activeScenario === sc.key
-                      ? 'bg-primary text-on-primary border-primary'
-                      : 'bg-surface text-on-surface border-outline hover:border-primary'
-                  }`}
+                  className={`min-h-[36px] px-md rounded-full font-caption text-caption-medium border transition-colors ${activeScenario === sc.key
+                    ? 'bg-primary text-on-primary border-primary'
+                    : 'bg-surface text-on-surface border-outline hover:border-primary'
+                    }`}
                 >
                   {sc.label}
                 </button>
@@ -182,11 +179,10 @@ export function ReviewerPanel({
                     type="button"
                     disabled={busy}
                     onClick={() => onReviewerAction({ action: 'season', season: s.key })}
-                    className={`h-[30px] px-sm rounded-full font-caption text-[11px] font-medium border transition-colors ${
-                      state.season === s.key
-                        ? 'bg-primary-container text-on-primary-container border-primary'
-                        : 'bg-surface-page text-on-surface-variant border-outline hover:border-primary'
-                    }`}
+                    className={`h-[30px] px-sm rounded-full font-caption text-[11px] font-medium border transition-colors ${state.season === s.key
+                      ? 'bg-primary-container text-on-primary-container border-primary'
+                      : 'bg-surface-page text-on-surface-variant border-outline hover:border-primary'
+                      }`}
                   >
                     {s.label}
                   </button>
@@ -224,12 +220,6 @@ export function ReviewerPanel({
                 </button>
               </div>
             </div>
-
-            {aiUsage && (
-              <p className="font-caption text-[11px] text-on-surface-variant tabular-nums">
-                AI calls this hour: {aiUsage.remindersUsed} of {aiUsage.remindersLimit} reminders, {aiUsage.passportsUsed} of {aiUsage.passportsLimit} Passports
-              </p>
-            )}
 
             {/* Inline Live Agent Decision Summary (so reviewer doesn't have to switch tabs) */}
             <div className="border-t border-outline pt-md flex flex-col gap-xs">
@@ -340,9 +330,8 @@ export function ReviewerPanel({
                 aria-checked={Boolean(state.holdout)}
                 disabled={busy}
                 onClick={() => onReviewerAction({ action: 'holdout', holdout: !state.holdout })}
-                className={`w-12 h-7 rounded-full p-xs flex items-center shrink-0 transition-colors ${
-                  state.holdout ? 'bg-primary justify-end' : 'bg-outline justify-start'
-                }`}
+                className={`w-12 h-7 rounded-full p-xs flex items-center shrink-0 transition-colors ${state.holdout ? 'bg-primary justify-end' : 'bg-outline justify-start'
+                  }`}
               >
                 <span className="w-5 h-5 rounded-full bg-surface" />
               </button>
@@ -359,9 +348,8 @@ export function ReviewerPanel({
                 {checks.map((c, i) => (
                   <li key={i} className="px-md py-xs bg-surface flex items-start gap-sm">
                     <span
-                      className={`material-symbols-outlined text-[16px] shrink-0 mt-[2px] ${
-                        c.passed ? 'text-success' : 'text-error'
-                      }`}
+                      className={`material-symbols-outlined text-[16px] shrink-0 mt-[2px] ${c.passed ? 'text-success' : 'text-error'
+                        }`}
                     >
                       {c.passed ? 'check_circle' : 'cancel'}
                     </span>
