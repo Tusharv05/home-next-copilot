@@ -338,67 +338,6 @@ export function ReviewerPanel({
             </div>
           </section>
 
-          {/* 12 Deterministic Guardrails */}
-          <section className="bg-surface border border-outline rounded-md p-lg flex flex-col gap-sm">
-            <h3 className="font-title text-title-sm font-bold text-on-surface">
-              Deterministic Guardrails ({checks.length})
-            </h3>
-            {checks.length > 0 ? (
-              <ul className="divide-y divide-outline border border-outline rounded-sm overflow-hidden">
-                {checks.map((c, i) => (
-                  <li key={i} className="px-md py-xs bg-surface flex items-start gap-sm">
-                    <span
-                      className={`material-symbols-outlined text-[16px] shrink-0 mt-[2px] ${c.passed ? 'text-success' : 'text-error'
-                        }`}
-                    >
-                      {c.passed ? 'check_circle' : 'cancel'}
-                    </span>
-                    <div className="min-w-0">
-                      <span className="font-mono text-[11px] font-semibold text-on-surface">
-                        {c.name}
-                      </span>
-                      <p className="font-caption text-[11px] text-on-surface-variant">{c.detail}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="font-caption text-caption text-on-surface-variant">
-                Run the agent or switch scenarios to inspect live guardrail checks.
-              </p>
-            )}
-          </section>
-
-          {/* 5 Read-Only Tool Calls */}
-          {trace.length > 0 && (
-            <section className="bg-surface border border-outline rounded-md p-lg flex flex-col gap-sm">
-              <h3 className="font-title text-title-sm font-bold text-on-surface">
-                Read-only Agent Tools ({trace.length})
-              </h3>
-              <div className="border border-outline rounded-sm divide-y divide-outline overflow-hidden">
-                {trace.map((t, i) => (
-                  <div key={i}>
-                    <button
-                      type="button"
-                      onClick={() => setOpenTrace(openTrace === i ? null : i)}
-                      className="w-full px-md py-sm flex items-center justify-between text-left hover:bg-surface-page"
-                    >
-                      <span className="font-mono text-[12px] text-primary">{t.tool}()</span>
-                      <span className="material-symbols-outlined text-[16px] text-on-surface-variant">
-                        {openTrace === i ? 'expand_less' : 'expand_more'}
-                      </span>
-                    </button>
-                    {openTrace === i && (
-                      <pre className="px-md pb-md text-[11px] bg-surface-page overflow-x-auto max-h-40 text-on-surface">
-                        {JSON.stringify(t.result, null, 2)}
-                      </pre>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
           {/* Holdout would-have-sent log */}
           {wouldHave.length > 0 && (
             <section className="bg-warning-container/40 border border-outline rounded-md p-md flex flex-col gap-xs">
