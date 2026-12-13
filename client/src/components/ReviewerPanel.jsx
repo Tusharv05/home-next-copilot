@@ -234,10 +234,6 @@ export function ReviewerPanel({
                         : 'HOLD'}
                   </strong>
                 </span>
-                <span className="px-sm py-[2px] bg-primary-container text-on-primary-container rounded-full font-caption text-[11px] font-medium">
-                  Source: {agent.src || 'rule'}
-                  {agent.fallbackReason ? ` (${agent.fallbackReason})` : ''}
-                </span>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-xs font-caption text-[11px] text-on-surface-variant">
                 <span>
@@ -275,10 +271,6 @@ export function ReviewerPanel({
               <h2 className="font-title text-title-sm font-bold text-on-surface">
                 Live Agent Decision
               </h2>
-              <span className="px-sm py-[2px] bg-primary-container text-on-primary-container rounded-full font-caption text-caption-medium">
-                Source: {agent.src || 'rule'}
-                {agent.fallbackReason ? ` (${agent.fallbackReason})` : ''}
-              </span>
             </div>
 
             <div className="bg-surface-page border border-outline rounded-sm p-md flex flex-col gap-xs">
